@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classroom | CAET Prep</title>
+    <link rel="icon" type="image/png" href="shared/ace-sprites/ace-48-happy.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="shared/ace-theme.css">
+    <style>
+        /* BASE & BACKGROUND */
+        body {
+            position: relative;
+            background-color: #080C1A;
+            overflow-x: hidden;
+            min-height: 100vh;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            margin: 0;
+            padding: 0;
+        }
+
+        .cyber-bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 50%, rgba(212, 168, 83, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(34, 211, 238, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 100%, rgba(45, 189, 137, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, rgba(8, 12, 26, 0) 0%, rgba(8, 12, 26, 0.9) 100%),
+                url('data:image/svg+xml;utf8,<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><path d="M0 40 L40 0" stroke="rgba(255,255,255,0.02)" stroke-width="1"/></svg>');
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            transform-origin: center top;
+            opacity: 0.3;
+            z-index: -2;
+            pointer-events: none;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 0 50px;
+            }
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 40px 24px 100px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* HEADER */
+        .topbar {
+            background: rgba(8, 12, 26, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-logo img {
+            height: 32px;
+            filter: drop-shadow(0 0 8px rgba(212, 168, 83, 0.4));
+            transition: all 0.3s ease;
+        }
+
+        .topbar-logo:hover img {
+            filter: drop-shadow(0 0 12px rgba(212, 168, 83, 0.8));
+        }
+
+        .topbar-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .topbar-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        /* HERO */
+        .deck-hero {
+            text-align: left;
+            margin-bottom: 48px;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(45, 189, 137, 0.1);
+            border: 1px solid rgba(45, 189, 137, 0.3);
+            color: #2DBD89;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(45, 189, 137, 0.15) inset;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #A0AEC0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            font-size: 17px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            max-width: 700px;
+        }
+
+        /* ── "UP NEXT" FEATURED CARD ────────────────────── */
+        .up-next-section {
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .section-label svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .featured-card {
+            position: relative;
+            background: rgba(20, 24, 38, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 28px 32px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            transform-style: preserve-3d;
+        }
+
+        .featured-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, 0.03) 2px, rgba(255, 255, 255, 0.03) 4px);
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            z-index: 2;
+        }
+
+        .featured-card::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(135deg, rgba(212, 168, 83, 0.4), transparent, rgba(34, 211, 238, 0.2));
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .featured-card:hover::after {
+            opacity: 1;
+        }
+
+        .featured-card .card-bg-gfx {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at right, rgba(212, 168, 83, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .featured-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: rgba(212, 168, 83, 0.1);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .featured-icon svg {
+            width: 24px;
+            height: 24px;
+            color: var(--gold);
+            filter: drop-shadow(0 0 10px rgba(212, 168, 83, 0.4));
+        }
+
+        .featured-card:hover .featured-icon {
+            background: rgba(212, 168, 83, 0.2);
+            box-shadow: 0 0 20px rgba(212, 168, 83, 0.2) inset;
+        }
+
+        .featured-info {
+            flex: 1;
+            z-index: 10;
+        }
+
+        .featured-recommend {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .featured-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .featured-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .featured-badge-wrap {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            z-index: 10;
+        }
+
+        .cat-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: var(--radius-full);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(75, 139, 245, 0.15);
+            border: 1px solid rgba(75, 139, 245, 0.3);
+            color: #4B8BF5;
+        }
+
+        /* ── CATEGORY ACCORDION CARDS ────────────────────── */
+        .cat-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            opacity: 0;
+            animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+        }
+
+        .cat-card {
+            position: relative;
+            background: rgba(20, 24, 38, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transform-style: preserve-3d;
+            box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.3);
+        }
+
+        .cat-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 255, 255, 0.015) 2px, rgba(255, 255, 255, 0.015) 4px);
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            z-index: 2;
+        }
+
+        .cat-card::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 22px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .cat-card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.4);
+        }
+
+        .cat-card:hover::after {
+            opacity: 1;
+        }
+
+        .cat-card.open {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Category-specific glow colors */
+        .cat-card[data-accent="gold"]::after {
+            background: linear-gradient(135deg, rgba(212, 168, 83, 0.3), transparent, rgba(212, 168, 83, 0.1));
+            box-shadow: 0 0 30px rgba(212, 168, 83, 0.15);
+        }
+
+        .cat-card[data-accent="blue"]::after {
+            background: linear-gradient(135deg, rgba(75, 139, 245, 0.3), transparent, rgba(75, 139, 245, 0.1));
+            box-shadow: 0 0 30px rgba(75, 139, 245, 0.15);
+        }
+
+        .cat-card[data-accent="emerald"]::after {
+            background: linear-gradient(135deg, rgba(45, 189, 137, 0.3), transparent, rgba(45, 189, 137, 0.1));
+            box-shadow: 0 0 30px rgba(45, 189, 137, 0.15);
+        }
+
+        .cat-card[data-accent="cyan"]::after {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.3), transparent, rgba(34, 211, 238, 0.1));
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
+        }
+
+        .cat-card[data-accent="purple"]::after {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), transparent, rgba(168, 85, 247, 0.1));
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.15);
+        }
+
+        /* Card Header (always visible) */
+        .cat-card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 20px 28px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            z-index: 10;
+            transition: background 0.2s;
+        }
+
+        .cat-card-header:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .cat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .cat-icon[data-color="gold"] {
+            background: rgba(212, 168, 83, 0.12);
+            border: 1px solid rgba(212, 168, 83, 0.25);
+            color: var(--gold);
+        }
+
+        .cat-icon[data-color="blue"] {
+            background: rgba(75, 139, 245, 0.12);
+            border: 1px solid rgba(75, 139, 245, 0.25);
+            color: #4B8BF5;
+        }
+
+        .cat-icon[data-color="emerald"] {
+            background: rgba(45, 189, 137, 0.12);
+            border: 1px solid rgba(45, 189, 137, 0.25);
+            color: #2DBD89;
+        }
+
+        .cat-icon[data-color="cyan"] {
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            color: #22d3ee;
+        }
+
+        .cat-icon[data-color="purple"] {
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            color: #A855F7;
+        }
+
+        .cat-card:hover .cat-icon {
+            transform: scale(1.08);
+        }
+
+        .cat-card.open .cat-icon {
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .cat-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .cat-card-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 2px;
+        }
+
+        .cat-card-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .cat-card-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .cat-card-chevron {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: var(--text-muted);
+        }
+
+        .cat-card-chevron svg {
+            width: 14px;
+            height: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        .cat-card.open .cat-card-chevron {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        .cat-card.open .cat-card-chevron svg {
+            transform: rotate(180deg);
+        }
+
+        .cat-card:hover .cat-card-chevron {
+            border-color: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        /* Expandable Content */
+        .cat-card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .cat-card.open .cat-card-body {
+            max-height: 600px;
+        }
+
+        .cat-card-body-inner {
+            padding: 0 28px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            padding-top: 16px;
+        }
+
+        /* Module Links inside expanded cards */
+        .mod-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s ease;
+            position: relative;
+            z-index: 10;
+        }
+
+        .mod-link:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(4px);
+        }
+
+        .mod-link-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .mod-link-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .mod-link.rise .mod-link-icon {
+            background: rgba(212, 168, 83, 0.1);
+            border: 1px solid rgba(212, 168, 83, 0.2);
+            color: var(--gold);
+        }
+
+        .mod-link.notebook .mod-link-icon {
+            background: rgba(45, 189, 137, 0.1);
+            border: 1px solid rgba(45, 189, 137, 0.2);
+            color: #2DBD89;
+        }
+
+        .mod-link:hover.rise .mod-link-icon {
+            background: rgba(212, 168, 83, 0.2);
+            box-shadow: 0 0 12px rgba(212, 168, 83, 0.2) inset;
+        }
+
+        .mod-link:hover.notebook .mod-link-icon {
+            background: rgba(45, 189, 137, 0.2);
+            box-shadow: 0 0 12px rgba(45, 189, 137, 0.2) inset;
+        }
+
+        .mod-link-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mod-link-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mod-link-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .mod-link-arrow {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            opacity: 0;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .mod-link-arrow svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .mod-link:hover .mod-link-arrow {
+            opacity: 1;
+            color: var(--gold);
+            transform: translateX(3px);
+        }
+
+        /* AI STUDY BOSS — Compact inline callout */
+        .ai-callout-inline {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 12px;
+            padding: 14px 20px;
+            background: rgba(45, 189, 137, 0.04);
+            border: 1px solid rgba(45, 189, 137, 0.12);
+            border-left: 3px solid #2DBD89;
+            border-radius: 14px;
+            box-shadow: 0 0 12px rgba(45, 189, 137, 0.06) inset;
+            opacity: 0;
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+        }
+
+        .ai-callout-inline svg {
+            width: 20px;
+            height: 20px;
+            color: #2DBD89;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 6px rgba(45, 189, 137, 0.4));
+        }
+
+        .ai-callout-inline span {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .ai-callout-inline strong {
+            color: #2DBD89;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .cat-card-header {
+                padding: 16px 20px;
+            }
+
+            .cat-card-body-inner {
+                padding: 0 20px 20px;
+            }
+
+            .cat-card-meta {
+                display: none;
+            }
+
+            .featured-card {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cyber-bg"></div>
+    <div class="cyber-grid"></div>
+
+    <header class="topbar">
+        <div class="topbar-logo">
+            <a href="dashboard.html" style="text-decoration:none;">
+                <img src="shared/logo.png" alt="CAET Prep Course" class="logo-img">
+            </a>
+        </div>
+        <div class="topbar-right">
+            <a href="dashboard.html" class="topbar-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Back
+            </a>
+            <button
+                onclick="if(confirm('Sign out of CAET Prep Course?')){localStorage.removeItem('ace_enrollment');localStorage.removeItem('ace_session_id');localStorage.removeItem('caet-onboarding-complete');sessionStorage.clear();window.location.href='enrollment.html';}"
+                style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:Inter,system-ui,sans-serif;transition:all 0.2s;margin-left:8px;"
+                onmouseenter="this.style.background='rgba(239,68,68,0.2)'"
+                onmouseleave="this.style.background='rgba(239,68,68,0.1)'">Sign Out</button>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- HERO -->
+        <div class="deck-hero">
+            <div class="hero-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                </svg>
+                Curriculum Hub
+            </div>
+            <h1 class="hero-title">The Classroom</h1>
+            <p class="hero-desc">
+                Deep-dive into the official CAET curriculum. Each category below contains interactive Rise training
+                modules and AI-powered Study Boss guides pre-loaded with the official course material.
+            </p>
+
+            <!-- AI Study Boss micro-callout -->
+            <div class="ai-callout-inline">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path
+                        d="M12 2A2 2 0 0 1 14 4V6H20A2 2 0 0 1 22 8V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V8A2 2 0 0 1 4 6H10V4A2 2 0 0 1 12 2z" />
+                    <path d="M6 10H6.01" />
+                    <path d="M18 10H18.01" />
+                    <path d="M10 16H14" />
+                </svg>
+                <span>Look for <strong>Study Boss</strong> cards inside each category — AI tutors grounded in official
+                    CAET docs.</span>
+            </div>
+        </div>
+
+        <!-- UP NEXT (dynamic) -->
+        <div class="up-next-section" id="upNextSection" style="display:none;">
+            <div class="section-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                Up Next for You
+            </div>
+            <a href="#" class="featured-card" id="upNextCard">
+                <div class="card-bg-gfx"></div>
+                <div class="featured-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                </div>
+                <div class="featured-info">
+                    <div class="featured-recommend">Recommended Review</div>
+                    <div class="featured-name" id="upNextName">—</div>
+                    <div class="featured-desc" id="upNextDesc">Based on your recent mock exam, you should review this
+                        module before proceeding.</div>
+                </div>
+                <div class="featured-badge-wrap">
+                    <span class="cat-pill" id="upNextBadge">—</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- CATEGORY ACCORDION CARDS -->
+        <div class="cat-grid" id="catGrid"></div>
+    </main>
+
+    <script>
+        const MODULES = [
+            { num: 'MRD', name: 'Aviation Regulations, Forms & Records', path: 'shared/course-viewer.html?path=rise-modules/maintenance-regs/aviation-regulations-maintenance-forms-records-and-publications&title=Aviation Regulations, Forms & Records' },
+            { num: 'BET', name: 'Direct Current Fundamentals', path: 'shared/course-viewer.html?path=rise-modules/electricity-dc/fundamentals-of-direct-current&title=Direct Current Fundamentals' },
+            { num: 'BET', name: 'Alternating Current Fundamentals', path: 'shared/course-viewer.html?path=rise-modules/electricity-ac/fundamentals-of-alternating-current&title=Alternating Current Fundamentals' },
+            { num: 'BET', name: 'Solid State Devices', path: 'shared/course-viewer.html?path=rise-modules/electricity-solid/solid-state-devices&title=Solid State Devices' },
+            { num: 'BET', name: 'Aircraft Electrical Systems', path: 'shared/course-viewer.html?path=rise-modules/basic-electrical/aircraft-electrical&title=Aircraft Electrical Systems' },
+            { num: 'CNS', name: 'Dependent Navigation Systems', path: 'shared/course-viewer.html?path=rise-modules/cns-systems/dependent-navigation-systems&title=Dependent Navigation Systems' },
+            { num: 'CNS', name: 'Radio Communication Systems', path: 'shared/course-viewer.html?path=rise-modules/cns-systems/radio-communication-systems&title=Radio Communication Systems' },
+            { num: 'CNS', name: 'Surveillance Systems', path: 'shared/course-viewer.html?path=rise-modules/cns-systems/surveillance-systems&title=Surveillance Systems' },
+            { num: 'FI', name: 'Flight Instruments', path: 'shared/course-viewer.html?path=rise-modules/flight-instruments/flight-instruments&title=Flight Instruments' },
+            { num: 'DDS', name: 'Digital Electronics', path: 'shared/course-viewer.html?path=rise-modules/databus-systems/digital-electronics&title=Digital Electronics' },
+            { num: 'AWH', name: 'Building a Wire Harness', path: 'shared/course-viewer.html?path=rise-modules/wiring-hardware/building-a-wire-harness&title=Building a Wire Harness' },
+            { num: 'TTE', name: 'Basic Hand Tools & Hardware', path: 'shared/course-viewer.html?path=rise-modules/tools-test-equipment/basic-hand-tools-and-hardware&title=Basic Hand Tools & Hardware' },
+            { num: 'SSP', name: 'Safety Essentials in Aviation', path: 'shared/course-viewer.html?path=rise-modules/shop-safety/safety-essentials-in-aviation&title=Safety Essentials in Aviation' }
+        ];
+
+        const NOTEBOOK_LINKS = [
+            { cat: 'ALL', name: 'CAET Study Boss (Comprehensive)', url: 'https://notebooklm.google.com/notebook/5bdd750c-8b81-4a09-9ec5-daf7e685f600' },
+            { cat: 'MRD', name: 'Regulations, Forms & Records', url: 'https://notebooklm.google.com/notebook/4ec730e9-f975-4645-8224-381cd7cb1261' },
+            { cat: 'BET', name: 'Fundamentals of Electricity', url: 'https://notebooklm.google.com/notebook/64f77e37-194f-48bf-b2f3-de3558ba1b62' },
+            { cat: 'BET', name: 'Direct Current', url: 'https://notebooklm.google.com/notebook/0d8bdfcc-eef6-4dca-87c2-c71894115a80' },
+            { cat: 'BET', name: 'Alternating Current', url: 'https://notebooklm.google.com/notebook/2f53925c-3def-467e-909d-9493da687371' },
+            { cat: 'BET', name: 'Solid State Devices', url: 'https://notebooklm.google.com/notebook/7e9fde9e-eb66-45e2-82f7-9b081929864b' },
+            { cat: 'BET', name: 'Aircraft Electrical', url: 'https://notebooklm.google.com/notebook/dad78107-8b8c-4121-a152-bec2492dbfc2' },
+            { cat: 'CNS', name: 'CNS Systems', url: 'https://notebooklm.google.com/notebook/e5f4f1aa-0a29-497b-8a88-1d2ef0175387' },
+            { cat: 'FI', name: 'Pitot-Static Systems', url: 'https://notebooklm.google.com/notebook/8073baef-d9cf-4153-8e35-90279a8e1b2b' },
+            { cat: 'DDS', name: 'Digital Electronics', url: 'https://notebooklm.google.com/notebook/64bf4b91-6dbe-437b-873d-9e6673d94f60' },
+            { cat: 'DDS', name: 'Digital Data Bus Systems', url: 'https://notebooklm.google.com/notebook/033c0b10-c82c-4d2c-b2bb-f23bb22d4491' },
+            { cat: 'AWH', name: 'Aircraft Wiring', url: 'https://notebooklm.google.com/notebook/37abaeae-80fe-47cd-a6b3-dae7cebb69dd' },
+            { cat: 'TTE', name: 'Aircraft Handtools & Hardware', url: 'https://notebooklm.google.com/notebook/dbcb4510-acc0-4cec-87e6-45ac538d6327' },
+            { cat: 'SSP', name: 'Aviation Safety', url: 'https://notebooklm.google.com/notebook/73ca69b8-23b9-44fe-b18d-cf5b83810be2' }
+        ];
+
+        const CATEGORIES = [
+            { id: 'MRD', name: 'Maintenance Regulations', sub: 'Regulations, Forms & Documentation', accent: 'gold', color: 'gold' },
+            { id: 'BET', name: 'Basic Electricity Tech', sub: 'DC, AC, Solid State & Aircraft Electrical', accent: 'blue', color: 'blue' },
+            { id: 'CNS', name: 'Comm, Nav & Surveillance', sub: 'Radio Communication, Navigation, Surveillance', accent: 'purple', color: 'purple' },
+            { id: 'FI', name: 'Flight Instruments', sub: 'Pitot-Static and Primary Flight Instruments', accent: 'cyan', color: 'cyan' },
+            { id: 'DDS', name: 'Digital Data Systems', sub: 'Digital Electronics and Data Bus', accent: 'blue', color: 'blue' },
+            { id: 'AWH', name: 'Aircraft Wiring & Harness', sub: 'Wire Harness Fabrication & Installation', accent: 'gold', color: 'gold' },
+            { id: 'TTE', name: 'Tools & Test Equipment', sub: 'Hand Tools, Hardware & Test Procedures', accent: 'emerald', color: 'emerald' },
+            { id: 'SSP', name: 'Shop Safety Practices', sub: 'Safety Essentials in Aviation Maintenance', accent: 'cyan', color: 'cyan' }
+        ];
+
+        const RISE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+        const NOTEBOOK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2A2 2 0 0 1 14 4V6H20A2 2 0 0 1 22 8V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V8A2 2 0 0 1 4 6H10V4A2 2 0 0 1 12 2z"/><path d="M6 10H6.01"/><path d="M18 10H18.01"/><path d="M10 16H14"/></svg>';
+        const ARROW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+        const EXTERNAL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>';
+        const CHEVRON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+
+        function buildPage() {
+            const grid = document.getElementById('catGrid');
+            let html = '';
+
+            // Comprehensive AI Guide as first card
+            const allGuide = NOTEBOOK_LINKS.find(n => n.cat === 'ALL');
+            if (allGuide) {
+                html += `
+                <a href="${allGuide.url}" target="_blank" class="featured-card" style="margin-bottom:8px;">
+                    <div class="card-bg-gfx" style="background:radial-gradient(circle at right, rgba(45,189,137,0.08) 0%, transparent 60%);"></div>
+                    <div class="featured-icon" style="background:rgba(45,189,137,0.1);border-color:rgba(45,189,137,0.3);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="#2DBD89" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px rgba(45,189,137,0.4));">
+                            <path d="M12 2A2 2 0 0 1 14 4V6H20A2 2 0 0 1 22 8V18A2 2 0 0 1 20 20H4A2 2 0 0 1 2 18V8A2 2 0 0 1 4 6H10V4A2 2 0 0 1 12 2z"/>
+                            <path d="M6 10H6.01"/><path d="M18 10H18.01"/><path d="M10 16H14"/>
+                        </svg>
+                    </div>
+                    <div class="featured-info">
+                        <div class="featured-recommend" style="color:#2DBD89;">Comprehensive AI Guide</div>
+                        <div class="featured-name">${allGuide.name}</div>
+                        <div class="featured-desc">Covers all 8 CAET categories — Ask questions, get quizzes, explore concepts.</div>
+                    </div>
+                    <div class="mod-link-arrow" style="opacity:0.5;">
+                        ${EXTERNAL_SVG}
+                    </div>
+                </a>`;
+            }
+
+            // Category accordion cards
+            CATEGORIES.forEach(cat => {
+                const catModules = MODULES.filter(m => m.num === cat.id);
+                const catNotebooks = NOTEBOOK_LINKS.filter(n => n.cat === cat.id);
+                if (catModules.length === 0 && catNotebooks.length === 0) return;
+
+                const mc = catModules.length;
+                const nc = catNotebooks.length;
+                const countStr = `${mc} Module${mc !== 1 ? 's' : ''}  ${nc} AI Guide${nc !== 1 ? 's' : ''}`;
+
+                html += `
+                <div class="cat-card" data-accent="${cat.accent}">
+                    <div class="cat-card-header" onclick="toggleCard(this)">
+                        <div class="cat-icon" data-color="${cat.color}">${cat.id}</div>
+                        <div class="cat-card-info">
+                            <div class="cat-card-name">${cat.name}</div>
+                            <div class="cat-card-sub">${cat.sub}</div>
+                        </div>
+                        <div class="cat-card-meta">${countStr}</div>
+                        <div class="cat-card-chevron">${CHEVRON_SVG}</div>
+                    </div>
+                    <div class="cat-card-body">
+                        <div class="cat-card-body-inner">`;
+
+                catModules.forEach(m => {
+                    html += `
+                            <a href="${m.path}" class="mod-link rise">
+                                <div class="mod-link-icon">${RISE_SVG}</div>
+                                <div class="mod-link-info">
+                                    <div class="mod-link-name">${m.name}</div>
+                                    <div class="mod-link-meta">Rise 360 • Interactive Module</div>
+                                </div>
+                                <div class="mod-link-arrow">${ARROW_SVG}</div>
+                            </a>`;
+                });
+
+                catNotebooks.forEach(n => {
+                    html += `
+                            <a href="${n.url}" target="_blank" class="mod-link notebook">
+                                <div class="mod-link-icon">${NOTEBOOK_SVG}</div>
+                                <div class="mod-link-info">
+                                    <div class="mod-link-name">${n.name}</div>
+                                    <div class="mod-link-meta">Study Boss • Ask AI</div>
+                                </div>
+                                <div class="mod-link-arrow">${EXTERNAL_SVG}</div>
+                            </a>`;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function toggleCard(headerEl) {
+            const card = headerEl.closest('.cat-card');
+            card.classList.toggle('open');
+        }
+
+        // "Up Next" from exam results
+        function loadUpNext() {
+            try {
+                const rawData = localStorage.getItem('ace_final_result');
+                if (!rawData) return;
+                const result = JSON.parse(rawData);
+                if (!result.questions) return;
+                const misses = {};
+                result.questions.forEach(q => {
+                    if (!q.isCorrect && q.category) {
+                        misses[q.category] = (misses[q.category] || 0) + 1;
+                    }
+                });
+                const topCat = Object.keys(misses).sort((a, b) => misses[b] - misses[a])[0];
+                if (!topCat) return;
+                const module = MODULES.find(m => m.num === topCat);
+                if (!module) return;
+                document.getElementById('upNextName').textContent = module.name;
+                document.getElementById('upNextBadge').textContent = module.num;
+                document.getElementById('upNextCard').href = module.path;
+                document.getElementById('upNextSection').style.display = '';
+            } catch (e) { console.warn('Up Next load error:', e); }
+        }
+
+        buildPage();
+        loadUpNext();
+
+        // 3D Tilt on category cards
+        document.querySelectorAll('.cat-card').forEach(card => {
+            let rafId;
+            let currentX = 0, currentY = 0;
+            let targetX = 0, targetY = 0;
+            const ease = 0.1;
+            const maxRot = 4;
+
+            function animate() {
+                currentX += (targetX - currentX) * ease;
+                currentY += (targetY - currentY) * ease;
+                card.style.transform = `perspective(1200px) rotateX(${currentY * maxRot}deg) rotateY(${currentX * -maxRot}deg) scale3d(1.01, 1.01, 1.01)`;
+                rafId = requestAnimationFrame(animate);
+            }
+
+            card.addEventListener('mouseenter', () => { cancelAnimationFrame(rafId); animate(); });
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                targetX = ((e.clientX - rect.left) - rect.width / 2) / (rect.width / 2);
+                targetY = ((e.clientY - rect.top) - rect.height / 2) / (rect.height / 2);
+            });
+            card.addEventListener('mouseleave', () => {
+                cancelAnimationFrame(rafId);
+                card.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+                targetX = 0; targetY = 0; currentX = 0; currentY = 0;
+            });
+        });
+    </script>
+    <script src="shared/js/ace-auth.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ohm's Law Lab | CAET Prep Course</title>
+  <meta name="description" content="Interactive Ohm's Law simulator with virtual multimeter for CAET exam preparation">
+  <link rel="stylesheet" href="sim-base.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; }
+    body { background: var(--sim-bg); min-height: 100vh; padding: 16px; }
+
+    .lab-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      font-family: var(--sim-font-body);
+      color: var(--sim-text-secondary);
+    }
+
+    /* ── Header ─────────────────────────────────────── */
+    .lab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      margin-bottom: 12px;
+    }
+    .lab-header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .lab-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--sim-sky);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+      font-family: var(--sim-font-body);
+    }
+    .phase-badge {
+      font-family: var(--sim-font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--sim-amber);
+      border: 1px solid var(--sim-amber);
+      padding: 4px 12px;
+      border-radius: var(--sim-radius-xs);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .lab-header-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--sim-border);
+      color: var(--sim-text-muted);
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--sim-radius-xs);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s;
+    }
+    .icon-btn:hover {
+      color: var(--sim-text);
+      border-color: var(--sim-text-muted);
+      background: var(--sim-bg-elevated);
+    }
+
+    /* ── Circuit Type Toggle ────────────────────────── */
+    .circuit-toggle {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 12px;
+      background: var(--sim-bg-panel);
+      border: 1px solid var(--sim-border);
+      border-radius: var(--sim-radius-sm);
+      padding: 4px;
+      width: fit-content;
+    }
+    .circuit-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--sim-text-muted);
+      font-family: var(--sim-font-mono);
+      font-size: 0.8rem;
+      padding: 8px 20px;
+      border-radius: var(--sim-radius-xs);
+      cursor: pointer;
+      transition: all 0.25s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .circuit-toggle button.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--sim-sky);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    }
+    .circuit-toggle button:hover:not(.active) {
+      color: var(--sim-text-secondary);
+    }
+
+    /* ── Main Layout Grid ───────────────────────────── */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    /* ── Canvas Area ────────────────────────────────── */
+    .canvas-area {
+      position: relative;
+      background: var(--sim-bg-panel);
+      border: 2px solid var(--sim-border);
+      border-radius: var(--sim-radius-sm);
+      overflow: hidden;
+      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+      min-height: 520px;
+    }
+    .canvas-area canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .scanline-overlay {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 2px,
+        rgba(16, 185, 129, 0.06) 2px, rgba(16, 185, 129, 0.06) 4px
+      );
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    /* ── Control Panel ──────────────────────────────── */
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-section {
+      background: var(--sim-bg-panel);
+      border: 1px solid var(--sim-border);
+      border-radius: var(--sim-radius-sm);
+      padding: 16px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .panel-label {
+      font-family: var(--sim-font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--sim-text-dim);
+      margin-bottom: 14px;
+    }
+
+    /* ── Sliders ────────────────────────────────────── */
+    .slider-group {
+      margin-bottom: 16px;
+    }
+    .slider-group:last-child { margin-bottom: 0; }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .slider-name {
+      font-family: var(--sim-font-mono);
+      font-size: 0.85rem;
+      color: var(--sim-text-secondary);
+    }
+    .slider-value {
+      font-family: var(--sim-font-mono);
+      font-size: 1rem;
+      text-shadow: var(--sim-glow-readout);
+    }
+    .slider-value.voltage { color: var(--sim-amber); }
+    .slider-value.resistance { color: var(--sim-green); }
+    .slider-value.current { color: var(--sim-sky); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--sim-bg-elevated);
+      border: 1px solid var(--sim-border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--sim-sky);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+      cursor: grab;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.8);
+    }
+
+    /* ── Live Math Display ──────────────────────────── */
+    .math-display {
+      text-align: center;
+      padding: 12px;
+    }
+    .math-equation {
+      font-family: var(--sim-font-mono);
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+    }
+    .math-equation .v { color: var(--sim-amber); }
+    .math-equation .i { color: var(--sim-sky); }
+    .math-equation .r { color: var(--sim-green); }
+    .math-equation .op { color: var(--sim-text-dim); }
+
+    .math-values {
+      margin-top: 10px;
+      font-family: var(--sim-font-mono);
+      font-size: 1.6rem;
+      letter-spacing: 2px;
+    }
+
+    /* ── DMM Panel ──────────────────────────────────── */
+    .dmm-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .dmm-display {
+      width: 100%;
+      background: #0a0a0a;
+      border: 2px solid #333;
+      border-radius: var(--sim-radius-xs);
+      padding: 14px 16px;
+      text-align: right;
+      position: relative;
+      overflow: hidden;
+    }
+    .dmm-display::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(56,189,248,0.03) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .dmm-reading {
+      font-family: var(--sim-font-mono);
+      font-size: 2.4rem;
+      color: var(--sim-sky);
+      text-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+      letter-spacing: 3px;
+    }
+    .dmm-unit {
+      font-family: var(--sim-font-mono);
+      font-size: 0.8rem;
+      color: var(--sim-text-dim);
+      text-align: right;
+      margin-top: 2px;
+    }
+    .dmm-function {
+      font-family: var(--sim-font-mono);
+      font-size: 0.7rem;
+      color: var(--sim-text-dim);
+      text-align: left;
+      position: absolute;
+      top: 8px;
+      left: 12px;
+    }
+
+    /* Rotary dial */
+    .dmm-dial-area {
+      width: 160px;
+      height: 160px;
+      position: relative;
+      margin: 4px 0;
+    }
+    .dmm-dial-canvas {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    /* Lead jacks */
+    .dmm-jacks {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .dmm-jack {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 3px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+      font-weight: 800;
+      font-family: var(--sim-font-mono);
+    }
+    .dmm-jack.com { border-color: #333; color: var(--sim-text-dim); }
+    .dmm-jack.red { border-color: var(--sim-red); color: var(--sim-red); }
+    .dmm-jack-labels {
+      display: flex;
+      gap: 16px;
+      font-family: var(--sim-font-mono);
+      font-size: 0.55rem;
+      color: var(--sim-text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ── Formula Bar ────────────────────────────────── */
+    .formula-bar {
+      background: var(--sim-bg-panel);
+      border: 1px solid var(--sim-border);
+      border-radius: var(--sim-radius-sm);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 12px;
+    }
+
+    .formula-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .formula-symbol {
+      font-family: var(--sim-font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .formula-val {
+      font-family: var(--sim-font-mono);
+      font-size: 1.4rem;
+      text-shadow: var(--sim-glow-readout);
+    }
+    .formula-unit {
+      font-family: var(--sim-font-mono);
+      font-size: 0.75rem;
+      color: var(--sim-text-dim);
+    }
+
+    .formula-sep {
+      color: var(--sim-text-dim);
+      font-size: 1.2rem;
+    }
+
+    /* Color coding */
+    .c-voltage .formula-symbol { color: var(--sim-amber); }
+    .c-voltage .formula-val { color: var(--sim-amber); }
+    .c-current .formula-symbol { color: var(--sim-sky); }
+    .c-current .formula-val { color: var(--sim-sky); }
+    .c-resistance .formula-symbol { color: var(--sim-green); }
+    .c-resistance .formula-val { color: var(--sim-green); }
+    .c-power .formula-symbol { color: var(--sim-purple); }
+    .c-power .formula-val { color: var(--sim-purple); }
+
+    /* ── Feedback Bar ───────────────────────────────── */
+    .feedback-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      border-radius: var(--sim-radius-sm);
+      border: 1px solid var(--sim-sky);
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .fb-icon {
+      font-size: 1.1rem;
+    }
+    .fb-text {
+      font-size: 0.9rem;
+      color: var(--sim-text-secondary);
+    }
+
+    /* ── Phase 2 transition hint ────────────────────── */
+    .phase-btn-area {
+      display: flex;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    /* ── Phase Transition Animations ────────────────── */
+    .panel-section {
+      transition: opacity 0.4s ease, filter 0.4s ease;
+    }
+    .panel-section.locked {
+      opacity: 0.35;
+      pointer-events: none;
+      filter: grayscale(0.3);
+    }
+    .panel-section.activating {
+      animation: dmmActivate 0.6s ease forwards;
+    }
+    @keyframes dmmActivate {
+      0%   { opacity: 0.35; transform: scale(0.98); }
+      50%  { opacity: 0.8; transform: scale(1.01); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes jackPulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(56, 189, 248, 0); }
+      50%      { box-shadow: 0 0 15px rgba(56, 189, 248, 0.6); }
+    }
+    .jack-pulsing {
+      animation: jackPulse 1s ease infinite;
+    }
+
+    /* ── Responsive ─────────────────────────────────── */
+    @media (max-width: 900px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-area { min-height: 380px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="lab-container">
+
+  <!-- HEADER -->
+  <div class="lab-header">
+    <div class="lab-header-left">
+      <div class="lab-title">Ohm's Law Lab</div>
+      <div class="phase-badge" id="phaseBadge">Phase 1: Explore</div>
+    </div>
+    <div class="lab-header-btns">
+      <button class="icon-btn" title="Help">?</button>
+      <button class="icon-btn" id="muteBtn" title="Sound">&#128266;</button>
+    </div>
+  </div>
+
+  <!-- CIRCUIT TYPE TOGGLE -->
+  <div class="circuit-toggle">
+    <button class="active" id="btnSeries">Series</button>
+    <button id="btnParallel">Parallel</button>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="lab-grid">
+
+    <!-- CANVAS -->
+    <div class="canvas-area">
+      <canvas id="mainCanvas" role="img" aria-label="Interactive circuit diagram showing a series circuit with voltage source and two resistors"></canvas>
+      <div class="scanline-overlay"></div>
+    </div>
+
+    <!-- CONTROL PANEL -->
+    <div class="control-panel">
+
+      <!-- Phase 1: Sliders -->
+      <div class="panel-section" id="sliderPanel">
+        <div class="panel-label">Circuit Parameters</div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-name">Voltage Source</span>
+            <span class="slider-value voltage" id="voltageVal">28.0 V</span>
+          </div>
+          <input type="range" id="voltageSlider" min="1" max="50" step="0.5" value="28">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-name">Resistor R1</span>
+            <span class="slider-value resistance" id="r1Val">100 &Omega;</span>
+          </div>
+          <input type="range" id="r1Slider" min="10" max="1000" step="5" value="100">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span class="slider-name">Resistor R2</span>
+            <span class="slider-value resistance" id="r2Val">200 &Omega;</span>
+          </div>
+          <input type="range" id="r2Slider" min="10" max="1000" step="5" value="200">
+        </div>
+      </div>
+
+      <!-- Live Math -->
+      <div class="panel-section">
+        <div class="panel-label">Ohm's Law</div>
+        <div class="math-display">
+          <div class="math-equation">
+            <span class="v">V</span>
+            <span class="op"> = </span>
+            <span class="i">I</span>
+            <span class="op"> &times; </span>
+            <span class="r">R</span>
+          </div>
+          <div class="math-values">
+            <span class="v">28.0</span>
+            <span class="op" style="color:var(--sim-text-dim)"> = </span>
+            <span class="i">93.3m</span>
+            <span class="op" style="color:var(--sim-text-dim)"> &times; </span>
+            <span class="r">300</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DMM Panel (Phase 2 - shown as preview) -->
+      <div class="panel-section locked" id="dmmPanel">
+        <div class="panel-label">Digital Multimeter</div>
+        <div class="dmm-panel">
+
+          <div class="dmm-display" style="padding: 0; border: none; background: none;">
+            <canvas id="dmmDisplay" width="308" height="90"></canvas>
+          </div>
+
+          <div class="dmm-dial-area">
+            <canvas class="dmm-dial-canvas" id="dmmDial" width="160" height="160"></canvas>
+          </div>
+
+          <div class="dmm-jacks">
+            <div class="dmm-jack com">COM</div>
+            <div class="dmm-jack red">V&Omega;</div>
+            <div class="dmm-jack red" style="border-color: var(--sim-amber);">mA</div>
+          </div>
+          <div class="dmm-jack-labels">
+            <span>Black</span>
+            <span>Red</span>
+            <span>Red (mA)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase transition button -->
+      <div class="phase-btn-area">
+        <button class="sim-btn primary" id="phaseBtn" style="width:100%; padding: 10px;">
+          Start Measuring &rarr;
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FORMULA BAR -->
+  <div class="formula-bar">
+    <div class="formula-item c-voltage">
+      <span class="formula-symbol">Voltage</span>
+      <span class="formula-val" id="fVoltage">28.0</span>
+      <span class="formula-unit">V</span>
+    </div>
+    <div class="formula-sep">=</div>
+    <div class="formula-item c-current">
+      <span class="formula-symbol">Current</span>
+      <span class="formula-val" id="fCurrent">93.3</span>
+      <span class="formula-unit">mA</span>
+    </div>
+    <div class="formula-sep">&times;</div>
+    <div class="formula-item c-resistance">
+      <span class="formula-symbol">Resistance</span>
+      <span class="formula-val" id="fResistance">300</span>
+      <span class="formula-unit">&Omega;</span>
+    </div>
+    <div class="formula-sep">|</div>
+    <div class="formula-item c-power">
+      <span class="formula-symbol">Power</span>
+      <span class="formula-val" id="fPower">2.61</span>
+      <span class="formula-unit">W</span>
+    </div>
+  </div>
+
+  <!-- FEEDBACK -->
+  <div class="feedback-bar">
+    <span class="fb-icon">&#9889;</span>
+    <span class="fb-text">Drag the sliders to change voltage and resistance. Watch how current and electron flow respond in real time.</span>
+  </div>
+
+</div>
+
+<script src="sim-analytics.js"></script>
+<script>
+  // ── Quick mockup interactions ──────────────────────────
+  // ── SimTracker ────────────────────────────────────────────
+  let tracker;
+  try {
+    tracker = new SimTracker('ohms-law-lab', 'W3-Z2-N2');
+  } catch (e) {
+    console.warn('[OhmsLawLab] SimTracker unavailable:', e);
+    tracker = { recordStep() {}, getScore() { return { pct: 0, correct: 0, total: 0, points: 0 }; }, calculateXP() { return 0; }, complete() {} };
+  }
+
+  const canvas = document.getElementById('mainCanvas');
+  const ctx = canvas.getContext('2d');
+  const dmmCanvas = document.getElementById('dmmDial');
+  const dmmCtx = dmmCanvas.getContext('2d');
+
+  const var_amber = '#f59e0b';
+  const var_green = '#10b981';
+  const var_sky = '#38bdf8';
+
+  // ── Sound Engine (Web Audio API) ──────────────────────────
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = true; // Muted by default
+    }
+
+    _ensureCtx() {
+      if (!this.ctx) {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return this.ctx;
+    }
+
+    _osc(freq, type, duration, volume = 0.15) {
+      if (this.muted) return;
+      const c = this._ensureCtx();
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(volume, c.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start();
+      osc.stop(c.currentTime + duration);
+    }
+
+    dialClick() { this._osc(800, 'square', 0.05, 0.08); }
+
+    probeConnect() { this._osc(1200, 'sine', 0.1, 0.1); }
+
+    probeDisconnect() { this._osc(400, 'sine', 0.08, 0.08); }
+
+    measureComplete() {
+      if (this.muted) return;
+      const c = this._ensureCtx();
+      [660, 880].forEach((freq, i) => {
+        setTimeout(() => this._osc(freq, 'sine', 0.2, 0.12), i * 120);
+      });
+    }
+
+    allComplete() {
+      if (this.muted) return;
+      [523, 659, 784, 1047].forEach((freq, i) => {
+        setTimeout(() => this._osc(freq, 'sine', 0.3, 0.15), i * 150);
+      });
+    }
+
+    toggle() {
+      this.muted = !this.muted;
+      if (!this.muted) this._ensureCtx(); // Resume on first unmute
+      return this.muted;
+    }
+  }
+
+  const sound = new SoundEngine();
+
+  // ── 7-Segment LCD Renderer ────────────────────────────────
+  const LCD = {
+    CHARS: {
+      '0': [1,1,1,1,1,1,0], '1': [0,1,1,0,0,0,0], '2': [1,1,0,1,1,0,1],
+      '3': [1,1,1,1,0,0,1], '4': [0,1,1,0,0,1,1], '5': [1,0,1,1,0,1,1],
+      '6': [1,0,1,1,1,1,1], '7': [1,1,1,0,0,0,0], '8': [1,1,1,1,1,1,1],
+      '9': [1,1,1,1,0,1,1], '-': [0,0,0,0,0,0,1], ' ': [0,0,0,0,0,0,0],
+      'O': [1,1,1,1,1,1,0], 'L': [0,0,0,1,1,1,0],
+    },
+
+    drawSegment(ctx, x, y, w, h, horizontal, lit, color) {
+      ctx.save();
+      ctx.globalAlpha = lit ? 1.0 : 0.06;
+      ctx.fillStyle = lit ? color : '#1a3a4a';
+      ctx.beginPath();
+      if (horizontal) {
+        const hw = w * 0.1;
+        ctx.moveTo(x + hw, y);
+        ctx.lineTo(x + w - hw, y);
+        ctx.lineTo(x + w, y + h/2);
+        ctx.lineTo(x + w - hw, y + h);
+        ctx.lineTo(x + hw, y + h);
+        ctx.lineTo(x, y + h/2);
+      } else {
+        const hh = h * 0.1;
+        ctx.moveTo(x + w/2, y);
+        ctx.lineTo(x + w, y + hh);
+        ctx.lineTo(x + w, y + h - hh);
+        ctx.lineTo(x + w/2, y + h);
+        ctx.lineTo(x, y + h - hh);
+        ctx.lineTo(x, y + hh);
+      }
+      ctx.closePath();
+      ctx.fill();
+      if (lit) {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 6;
+        ctx.fill();
+      }
+      ctx.restore();
+    },
+
+    drawDigit(ctx, char, x, y, size, color) {
+      const segs = this.CHARS[char] || [0,0,0,0,0,0,0];
+      const sw = size * 0.6;
+      const sh = size * 0.12;
+      const gap = size * 0.04;
+      const vw = sh;
+      const vh = (size - sh * 3 - gap * 4) / 2;
+
+      this.drawSegment(ctx, x + vw + gap, y, sw, sh, true, segs[0], color);
+      this.drawSegment(ctx, x + vw + gap + sw + gap, y + sh + gap, vw, vh, false, segs[1], color);
+      this.drawSegment(ctx, x + vw + gap + sw + gap, y + sh*2 + vh + gap*3, vw, vh, false, segs[2], color);
+      this.drawSegment(ctx, x + vw + gap, y + sh*2 + vh*2 + gap*4, sw, sh, true, segs[3], color);
+      this.drawSegment(ctx, x, y + sh*2 + vh + gap*3, vw, vh, false, segs[4], color);
+      this.drawSegment(ctx, x, y + sh + gap, vw, vh, false, segs[5], color);
+      this.drawSegment(ctx, x + vw + gap, y + sh + vh + gap*2, sw, sh, true, segs[6], color);
+    },
+
+    drawDot(ctx, x, y, size, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 4;
+      const r = size * 0.08;
+      ctx.beginPath();
+      ctx.arc(x + size * 0.5, y + size - size * 0.15, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    },
+
+    render(ctx, text, unit, mode, w, h) {
+      ctx.fillStyle = '#050a0e';
+      ctx.fillRect(0, 0, w, h);
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.03)');
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const color = '#38bdf8';
+      const digitSize = 42;
+      const startX = w - 20 - (text.replace('.','').length * (digitSize * 0.85));
+      let curX = startX;
+
+      for (const ch of text) {
+        if (ch === '.') {
+          this.drawDot(ctx, curX - digitSize * 0.35, 8, digitSize, color);
+        } else {
+          this.drawDigit(ctx, ch, curX, 8, digitSize, color);
+          curX += digitSize * 0.85;
+        }
+      }
+
+      ctx.font = '11px "Share Tech Mono", monospace';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.5)';
+      ctx.textAlign = 'left';
+      ctx.fillText(mode, 8, 16);
+
+      ctx.font = '13px "Share Tech Mono", monospace';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.7)';
+      ctx.textAlign = 'right';
+      ctx.fillText(unit, w - 10, h - 8);
+    }
+  };
+
+  // ── DMM State ────────────────────────────────────────────
+  let dmmMode = 'off';
+  let dmmReading = null;
+  let dmmUnit = '';
+
+  function getModeLabel(mode) {
+    return { dcv: 'DC V', acv: 'AC V', ohm: 'OHM', ma: 'DC mA', cont: 'CONT', off: '' }[mode] || '';
+  }
+
+  function getModeUnit(mode) {
+    return { dcv: 'Volts DC', acv: 'Volts AC', ohm: 'Ohms', ma: 'mA DC', cont: '', off: '' }[mode] || '';
+  }
+
+  function formatReading(value, mode) {
+    if (mode === 'dcv' || mode === 'acv') {
+      return { text: value.toFixed(1), unit: 'Volts DC' };
+    } else if (mode === 'ohm') {
+      if (value >= 1000) return { text: (value / 1000).toFixed(2), unit: 'kOhm' };
+      return { text: value.toFixed(1), unit: 'Ohms' };
+    } else if (mode === 'ma') {
+      return { text: (value * 1000).toFixed(1), unit: 'mA DC' };
+    }
+    return { text: value.toFixed(1), unit: '' };
+  }
+
+  function updateDMMDisplay() {
+    const dmmC = document.getElementById('dmmDisplay');
+    if (!dmmC) return;
+    const dmmCtx2 = dmmC.getContext('2d');
+
+    let text = '- - . - -';
+    let unit = '';
+    let mode = '';
+
+    if (dmmMode === 'off') {
+      text = '      ';
+      unit = '';
+      mode = '';
+    } else if (dmmReading === null) {
+      text = '- - . - -';
+      mode = getModeLabel(dmmMode);
+      unit = getModeUnit(dmmMode);
+    } else if (dmmReading === 'OL') {
+      text = ' OL';
+      mode = getModeLabel(dmmMode);
+      unit = getModeUnit(dmmMode);
+    } else {
+      const formatted = formatReading(dmmReading, dmmMode);
+      text = formatted.text;
+      unit = formatted.unit;
+      mode = getModeLabel(dmmMode);
+    }
+
+    LCD.render(dmmCtx2, text, unit, mode, dmmC.width, dmmC.height);
+  }
+
+  // ── Rotary Dial ───────────────────────────────────────────
+  const DIAL_POSITIONS = [
+    { id: 'off',  label: 'OFF',  angle: -150 },
+    { id: 'dcv',  label: 'DC V', angle: -90  },
+    { id: 'acv',  label: 'AC V', angle: -30  },
+    { id: 'ohm',  label: '\u03A9',   angle: 30   },
+    { id: 'ma',   label: 'mA',  angle: 90   },
+    { id: 'cont', label: 'Cont', angle: 150  },
+  ];
+
+  let dialAngle = -150;
+  let dialTargetAngle = -150;
+  let dialAnimating = false;
+
+  // ── Probe System ─────────────────────────────────────────
+  let probes = {
+    black: { dragging: false, connected: null, dragX: 0, dragY: 0 },
+    red:   { dragging: false, connected: null, dragX: 0, dragY: 0 },
+  };
+  const PROBE_HIT_RADIUS = 25;
+
+  // roundRect polyfill (supports per-corner radii: [tl, tr, br, bl])
+  if (!CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
+      let tl, tr, br, bl;
+      if (typeof radii === 'number') {
+        tl = tr = br = bl = radii;
+      } else if (Array.isArray(radii)) {
+        tl = radii[0] || 0;
+        tr = radii.length > 1 ? (radii[1] || 0) : tl;
+        br = radii.length > 2 ? (radii[2] || 0) : tl;
+        bl = radii.length > 3 ? (radii[3] || 0) : tr;
+      } else {
+        tl = tr = br = bl = 0;
+      }
+      this.moveTo(x + tl, y);
+      this.arcTo(x + w, y, x + w, y + h, tr);
+      this.arcTo(x + w, y + h, x, y + h, br);
+      this.arcTo(x, y + h, x, y, bl);
+      this.arcTo(x, y, x + w, y, tl);
+    };
+  }
+
+  let circuitType = 'series';
+  let voltage = 28;
+  let r1 = 100;
+  let r2 = 200;
+  let phase = 1;
+  let electrons = [];
+  let animFrame;
+
+  function resize() {
+    const area = canvas.parentElement;
+    canvas.width = area.clientWidth;
+    canvas.height = area.clientHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ── Ohm's Law calculations ─────────────────────────────
+  function calcTotal() {
+    if (circuitType === 'series') return r1 + r2;
+    return (r1 * r2) / (r1 + r2);
+  }
+  function calcCurrent() { return voltage / calcTotal(); }
+  function calcPower() { return voltage * calcCurrent(); }
+
+  function updateReadouts() {
+    const I = calcCurrent();
+    const R = calcTotal();
+    const P = calcPower();
+
+    document.getElementById('voltageVal').textContent = voltage.toFixed(1) + ' V';
+    document.getElementById('r1Val').innerHTML = r1 + ' &Omega;';
+    document.getElementById('r2Val').innerHTML = r2 + ' &Omega;';
+
+    // Format current
+    let iStr, iUnit;
+    if (I >= 1) { iStr = I.toFixed(2); iUnit = 'A'; }
+    else if (I >= 0.001) { iStr = (I * 1000).toFixed(1); iUnit = 'mA'; }
+    else { iStr = (I * 1e6).toFixed(0); iUnit = 'uA'; }
+
+    document.getElementById('fVoltage').textContent = voltage.toFixed(1);
+    document.getElementById('fCurrent').textContent = iStr;
+    document.querySelector('#fCurrent + .formula-unit').textContent = iUnit;
+    document.getElementById('fResistance').textContent = R < 100 ? R.toFixed(1) : Math.round(R);
+    document.getElementById('fPower').textContent = P < 1 ? (P * 1000).toFixed(1) : P.toFixed(2);
+    document.querySelector('#fPower + .formula-unit').textContent = P < 1 ? 'mW' : 'W';
+
+    // Math panel
+    document.querySelector('.math-values .v').textContent = voltage.toFixed(1);
+    document.querySelector('.math-values .i').textContent = iStr + iUnit.toLowerCase().replace('a','');
+    document.querySelector('.math-values .r').textContent = R < 100 ? R.toFixed(1) : Math.round(R);
+  }
+
+  // ── Slider events ──────────────────────────────────────
+  document.getElementById('voltageSlider').addEventListener('input', e => {
+    voltage = parseFloat(e.target.value);
+    updateReadouts();
+    initElectrons();
+  });
+  document.getElementById('r1Slider').addEventListener('input', e => {
+    r1 = parseInt(e.target.value);
+    updateReadouts();
+    initElectrons();
+  });
+  document.getElementById('r2Slider').addEventListener('input', e => {
+    r2 = parseInt(e.target.value);
+    updateReadouts();
+    initElectrons();
+  });
+
+  // ── Mute button ──────────────────────────────────────────
+  document.getElementById('muteBtn').addEventListener('click', () => {
+    const muted = sound.toggle();
+    document.getElementById('muteBtn').innerHTML = muted ? '&#128263;' : '&#128266;';
+    document.getElementById('muteBtn').title = muted ? 'Unmute' : 'Mute';
+  });
+
+  // ── Circuit toggle (handled by switchCircuit below) ────
+
+  // ── Phase toggle ───────────────────────────────────────
+  document.getElementById('phaseBtn').addEventListener('click', () => {
+    phase = phase === 1 ? 2 : 1;
+    const badge = document.getElementById('phaseBadge');
+    const btn = document.getElementById('phaseBtn');
+    const dmm = document.getElementById('dmmPanel');
+    const sliders = document.getElementById('sliderPanel');
+    const jacks = document.querySelectorAll('.dmm-jack');
+
+    if (phase === 2) {
+      // Phase 1 -> 2: Lock sliders, activate DMM
+      badge.textContent = 'Phase 2: Measure';
+      btn.innerHTML = '&larr; Back to Explore';
+
+      // Step 1: Lock sliders (0ms)
+      sliders.classList.add('locked');
+      document.querySelectorAll('#sliderPanel input[type="range"]').forEach(s => s.disabled = true);
+
+      // Step 2: Activate DMM (200ms delay)
+      setTimeout(() => {
+        dmm.classList.remove('locked');
+        dmm.style.opacity = '';
+        dmm.style.pointerEvents = '';
+        dmm.classList.add('activating');
+        dmm.addEventListener('animationend', () => dmm.classList.remove('activating'), { once: true });
+      }, 200);
+
+      // Step 3: Pulse jacks (400ms delay)
+      setTimeout(() => {
+        jacks.forEach(j => j.classList.add('jack-pulsing'));
+        setTimeout(() => jacks.forEach(j => j.classList.remove('jack-pulsing')), 3000);
+      }, 400);
+
+      sound.dialClick();
+    } else {
+      // Phase 2 -> 1: Unlock sliders, deactivate DMM
+      badge.textContent = 'Phase 1: Explore';
+      btn.innerHTML = 'Start Measuring &rarr;';
+
+      dmm.classList.add('locked');
+      dmm.style.opacity = '0.35';
+      dmm.style.pointerEvents = 'none';
+      jacks.forEach(j => j.classList.remove('jack-pulsing'));
+
+      setTimeout(() => {
+        sliders.classList.remove('locked');
+        document.querySelectorAll('#sliderPanel input[type="range"]').forEach(s => s.disabled = false);
+      }, 200);
+
+      // Reset probe connections when returning to explore
+      resetProbes();
+    }
+  });
+
+  function resetProbes() {
+    probes.black = { dragging: false, connected: null, dragX: 0, dragY: 0 };
+    probes.red = { dragging: false, connected: null, dragX: 0, dragY: 0 };
+    dmmReading = null;
+    updateDMMDisplay();
+  }
+
+  // ══════════════════════════════════════════════════════════
+  // ██  PREMIUM CANVAS RENDERING ENGINE                     ██
+  // ══════════════════════════════════════════════════════════
+
+  // ── Offscreen grid canvas (drawn once, composited each frame)
+  let gridCanvas = null;
+  let gridNeedsRedraw = true;
+
+  function buildGridCanvas() {
+    gridCanvas = document.createElement('canvas');
+    gridCanvas.width = canvas.width;
+    gridCanvas.height = canvas.height;
+    const g = gridCanvas.getContext('2d');
+    const spacing = 20;
+    g.strokeStyle = 'rgba(56, 189, 248, 0.03)';
+    g.lineWidth = 1;
+    for (let x = 0; x <= gridCanvas.width; x += spacing) {
+      g.beginPath();
+      g.moveTo(x + 0.5, 0);
+      g.lineTo(x + 0.5, gridCanvas.height);
+      g.stroke();
+    }
+    for (let y = 0; y <= gridCanvas.height; y += spacing) {
+      g.beginPath();
+      g.moveTo(0, y + 0.5);
+      g.lineTo(gridCanvas.width, y + 0.5);
+      g.stroke();
+    }
+    gridNeedsRedraw = false;
+  }
+
+  // ── Circuit transition animation state
+  let transitionProgress = 1; // 1 = fully transitioned
+  let transitionFrom = null;  // snapshot of previous circuit layout
+  let transitionTo = null;
+  let transitionStart = 0;
+  const TRANSITION_DURATION = 400; // ms
+
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function lerpPoint(a, b, t) {
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  }
+
+  function lerpPath(pathA, pathB, t) {
+    const maxLen = Math.max(pathA.length, pathB.length);
+    const result = [];
+    for (let i = 0; i < maxLen; i++) {
+      const a = pathA[Math.min(i, pathA.length - 1)];
+      const b = pathB[Math.min(i, pathB.length - 1)];
+      result.push(lerpPoint(a, b, t));
+    }
+    return result;
+  }
+
+  // ── Circuit path definitions (data-driven) ─────────────
+  function getSeriesLayout(w, h) {
+    // Tight centered rectangle — battery left, R1 & R2 widely spaced on top wire
+    const cx = w * 0.52;  // shift slightly right to account for battery width
+    const cy = h * 0.5;
+    const loopW = w * 0.72; // wide loop — gives resistors breathing room
+    const loopH = h * 0.34; // short loop — keeps it compact
+
+    const leftX  = cx - loopW / 2;
+    const rightX = cx + loopW / 2;
+    const topY   = cy - loopH / 2;
+    const botY   = cy + loopH / 2;
+    const batY   = cy;
+
+    // Resistors spaced widely apart — about 40% of loop width between centers
+    const r1X = cx - loopW * 0.20;
+    const r2X = cx + loopW * 0.20;
+    const rHalf = 51;
+    const batStub = 44;
+
+    return {
+      battery: { x: leftX, y: batY },
+      r1: { x: r1X, y: topY },
+      r2: { x: r2X, y: topY },
+      wirePaths: [
+        [{ x: leftX, y: batY - batStub }, { x: leftX, y: topY }, { x: r1X - rHalf, y: topY }],
+        [{ x: r1X + rHalf, y: topY }, { x: r2X - rHalf, y: topY }],
+        [{ x: r2X + rHalf, y: topY }, { x: rightX, y: topY }, { x: rightX, y: botY }, { x: leftX, y: botY }, { x: leftX, y: batY + batStub }],
+      ],
+      electronPath: [
+        { x: leftX, y: batY - batStub }, { x: leftX, y: topY },
+        { x: r1X - rHalf, y: topY }, { x: r1X + rHalf, y: topY },
+        { x: r2X - rHalf, y: topY }, { x: r2X + rHalf, y: topY },
+        { x: rightX, y: topY }, { x: rightX, y: botY },
+        { x: leftX, y: botY }, { x: leftX, y: batY + batStub },
+      ],
+      junctions: [
+        { x: leftX, y: topY }, { x: rightX, y: topY },
+        { x: rightX, y: botY }, { x: leftX, y: botY },
+      ],
+      testPoints: [
+        { x: leftX + (r1X - rHalf - leftX) * 0.5, y: topY, label: 'A', desc: 'Before R1' },
+        { x: (r1X + rHalf + r2X - rHalf) * 0.5, y: topY, label: 'B', desc: 'Between R1 & R2' },
+        { x: r2X + rHalf + (rightX - r2X - rHalf) * 0.5, y: topY, label: 'C', desc: 'After R2' },
+        { x: leftX, y: botY, label: 'GND', desc: 'Ground return' },
+      ],
+    };
+  }
+
+  function getParallelLayout(w, h) {
+    // Compact centered — battery left, branches split/join tightly, short return
+    const cx = w * 0.52;
+    const cy = h * 0.5;
+    const loopW = w * 0.72;
+
+    const leftX  = cx - loopW / 2;
+    const rightX = cx + loopW / 2;
+    const batY   = cy;
+    const batStub = 44;
+
+    // Two branches with good vertical separation
+    const branchGap = h * 0.32;
+    const topY = cy - branchGap / 2;
+    const botY = cy + branchGap / 2;
+
+    // Return wire just below the bottom branch (tight, not massive)
+    const returnY = botY + h * 0.12;
+
+    // Split/join rails wider apart — gives resistors room
+    const splitX = cx - loopW * 0.22;
+    const joinX  = cx + loopW * 0.22;
+
+    const rMidX = (splitX + joinX) / 2;
+    const rHalf = 51;
+
+    return {
+      battery: { x: leftX, y: batY },
+      r1: { x: rMidX, y: topY },
+      r2: { x: rMidX, y: botY },
+      wirePaths: [
+        // Battery+ to split
+        [{ x: leftX, y: batY - batStub }, { x: leftX, y: topY }, { x: splitX, y: topY }],
+        // Split vertical rail
+        [{ x: splitX, y: topY }, { x: splitX, y: botY }],
+        // Top branch: split to R1
+        [{ x: splitX, y: topY }, { x: rMidX - rHalf, y: topY }],
+        // Top branch: R1 to join
+        [{ x: rMidX + rHalf, y: topY }, { x: joinX, y: topY }],
+        // Bottom branch: split to R2
+        [{ x: splitX, y: botY }, { x: rMidX - rHalf, y: botY }],
+        // Bottom branch: R2 to join
+        [{ x: rMidX + rHalf, y: botY }, { x: joinX, y: botY }],
+        // Join vertical rail
+        [{ x: joinX, y: topY }, { x: joinX, y: botY }],
+        // Return: join center to right, down to returnY, left, back to battery-
+        [{ x: joinX, y: cy }, { x: rightX, y: cy }, { x: rightX, y: returnY }, { x: leftX, y: returnY }, { x: leftX, y: batY + batStub }],
+      ],
+      electronPathTop: [
+        { x: leftX, y: batY - batStub }, { x: leftX, y: topY },
+        { x: splitX, y: topY }, { x: rMidX - rHalf, y: topY },
+        { x: rMidX + rHalf, y: topY }, { x: joinX, y: topY },
+        { x: joinX, y: cy }, { x: rightX, y: cy },
+        { x: rightX, y: returnY }, { x: leftX, y: returnY },
+        { x: leftX, y: batY + batStub },
+      ],
+      electronPathBottom: [
+        { x: leftX, y: batY - batStub }, { x: leftX, y: topY },
+        { x: splitX, y: topY }, { x: splitX, y: botY },
+        { x: rMidX - rHalf, y: botY }, { x: rMidX + rHalf, y: botY },
+        { x: joinX, y: botY }, { x: joinX, y: cy },
+        { x: rightX, y: cy }, { x: rightX, y: returnY },
+        { x: leftX, y: returnY }, { x: leftX, y: batY + batStub },
+      ],
+      junctions: [
+        { x: splitX, y: topY }, { x: splitX, y: botY },
+        { x: joinX, y: topY }, { x: joinX, y: botY },
+        { x: joinX, y: cy },
+      ],
+      testPoints: [
+        { x: (leftX + splitX) * 0.5, y: topY, label: 'A', desc: 'Before split' },
+        { x: rMidX + rHalf + (joinX - rMidX - rHalf) * 0.5, y: topY, label: 'C', desc: 'R1 branch' },
+        { x: rMidX + rHalf + (joinX - rMidX - rHalf) * 0.5, y: botY, label: 'D', desc: 'R2 branch' },
+        { x: leftX, y: returnY, label: 'GND', desc: 'Ground return' },
+      ],
+    };
+  }
+
+  function getCurrentLayout() {
+    const w = canvas.width;
+    const h = canvas.height;
+    return circuitType === 'series' ? getSeriesLayout(w, h) : getParallelLayout(w, h);
+  }
+
+  // ── Path utilities ──────────────────────────────────────
+  function pathLength(path) {
+    let len = 0;
+    for (let i = 1; i < path.length; i++) {
+      const dx = path[i].x - path[i - 1].x;
+      const dy = path[i].y - path[i - 1].y;
+      len += Math.sqrt(dx * dx + dy * dy);
+    }
+    return len;
+  }
+
+  function getPointOnPath(path, t) {
+    if (!path || path.length < 2) return path ? path[0] : { x: 0, y: 0 };
+    const totalLen = pathLength(path);
+    let target = t * totalLen;
+    for (let i = 1; i < path.length; i++) {
+      const dx = path[i].x - path[i - 1].x;
+      const dy = path[i].y - path[i - 1].y;
+      const segLen = Math.sqrt(dx * dx + dy * dy);
+      if (target <= segLen && segLen > 0) {
+        const frac = target / segLen;
+        return { x: path[i - 1].x + dx * frac, y: path[i - 1].y + dy * frac };
+      }
+      target -= segLen;
+    }
+    return { x: path[path.length - 1].x, y: path[path.length - 1].y };
+  }
+
+  function getDirectionOnPath(path, t) {
+    if (!path || path.length < 2) return { dx: 1, dy: 0 };
+    const totalLen = pathLength(path);
+    let target = t * totalLen;
+    for (let i = 1; i < path.length; i++) {
+      const dx = path[i].x - path[i - 1].x;
+      const dy = path[i].y - path[i - 1].y;
+      const segLen = Math.sqrt(dx * dx + dy * dy);
+      if (target <= segLen && segLen > 0) {
+        return { dx: dx / segLen, dy: dy / segLen };
+      }
+      target -= segLen;
+    }
+    const dx = path[path.length - 1].x - path[path.length - 2].x;
+    const dy = path[path.length - 1].y - path[path.length - 2].y;
+    const len = Math.sqrt(dx * dx + dy * dy) || 1;
+    return { dx: dx / len, dy: dy / len };
+  }
+
+  // ── Premium Wire Rendering (3-pass) ────────────────────
+  function drawWire(points) {
+    if (!points || points.length < 2) return;
+    ctx.save();
+
+    // Pass 1: Outer glow
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+    ctx.lineWidth = 14;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Pass 2: Wire body
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Pass 3: Inner highlight
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ── Current Direction Arrows ────────────────────────────
+  function drawCurrentArrows(path) {
+    if (!path || path.length < 2) return;
+    ctx.save();
+    const total = pathLength(path);
+    const spacing = 120;
+    const numArrows = Math.floor(total / spacing);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let i = 1; i <= numArrows; i++) {
+      const t = (i * spacing) / total;
+      if (t >= 1) break;
+      const pt = getPointOnPath(path, t);
+      const dir = getDirectionOnPath(path, t);
+      const size = 6;
+      // Draw chevron >
+      ctx.beginPath();
+      ctx.moveTo(pt.x - dir.dx * size + dir.dy * size * 0.6,
+                  pt.y - dir.dy * size - dir.dx * size * 0.6);
+      ctx.lineTo(pt.x + dir.dx * size * 0.3,
+                  pt.y + dir.dy * size * 0.3);
+      ctx.lineTo(pt.x - dir.dx * size - dir.dy * size * 0.6,
+                  pt.y - dir.dy * size + dir.dx * size * 0.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ── Junction nodes ──────────────────────────────────────
+  function drawJunctions(junctions) {
+    if (!junctions) return;
+    ctx.save();
+    junctions.forEach(j => {
+      ctx.beginPath();
+      ctx.arc(j.x, j.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#475569';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // ── Premium Battery Rendering ───────────────────────────
+  function drawBattery(x, y) {
+    ctx.save();
+    const bw = 42, bh = 80;
+    const halfW = bw / 2, halfH = bh / 2;
+
+    // Connection stubs (short wires from terminals)
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    // Top stub
+    ctx.beginPath();
+    ctx.moveTo(x, y - halfH - 8);
+    ctx.lineTo(x, y - halfH - 20);
+    ctx.stroke();
+    // Bottom stub
+    ctx.beginPath();
+    ctx.moveTo(x, y + halfH + 8);
+    ctx.lineTo(x, y + halfH + 20);
+    ctx.stroke();
+
+    // Body with metallic gradient
+    const bodyGrad = ctx.createLinearGradient(x - halfW, y, x + halfW, y);
+    bodyGrad.addColorStop(0, '#1e293b');
+    bodyGrad.addColorStop(0.3, '#334155');
+    bodyGrad.addColorStop(0.5, '#3b4c63');
+    bodyGrad.addColorStop(0.7, '#334155');
+    bodyGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.roundRect(x - halfW, y - halfH, bw, bh, 6);
+    ctx.fill();
+
+    // Body border
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x - halfW, y - halfH, bw, bh, 6);
+    ctx.stroke();
+
+    // Subtle inner shadow
+    const innerGrad = ctx.createLinearGradient(x, y - halfH, x, y + halfH);
+    innerGrad.addColorStop(0, 'rgba(255,255,255,0.03)');
+    innerGrad.addColorStop(0.5, 'rgba(0,0,0,0)');
+    innerGrad.addColorStop(1, 'rgba(0,0,0,0.1)');
+    ctx.fillStyle = innerGrad;
+    ctx.beginPath();
+    ctx.roundRect(x - halfW, y - halfH, bw, bh, 6);
+    ctx.fill();
+
+    // + Terminal (amber/gold metallic cap)
+    const plusH = 12;
+    const plusGrad = ctx.createLinearGradient(x - 12, y - halfH - plusH, x + 12, y - halfH - plusH);
+    plusGrad.addColorStop(0, '#b45309');
+    plusGrad.addColorStop(0.3, '#f59e0b');
+    plusGrad.addColorStop(0.5, '#fbbf24');
+    plusGrad.addColorStop(0.7, '#f59e0b');
+    plusGrad.addColorStop(1, '#b45309');
+    ctx.fillStyle = plusGrad;
+    ctx.beginPath();
+    ctx.roundRect(x - 12, y - halfH - plusH, 24, plusH, [4, 4, 0, 0]);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x - 12, y - halfH - plusH, 24, plusH, [4, 4, 0, 0]);
+    ctx.stroke();
+
+    // + symbol
+    ctx.fillStyle = '#1c1917';
+    ctx.font = 'bold 13px Inter';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('+', x, y - halfH - plusH / 2);
+
+    // - Terminal (gray metallic cap)
+    const minH = 12;
+    const minGrad = ctx.createLinearGradient(x - 12, y + halfH, x + 12, y + halfH);
+    minGrad.addColorStop(0, '#374151');
+    minGrad.addColorStop(0.3, '#6b7280');
+    minGrad.addColorStop(0.5, '#9ca3af');
+    minGrad.addColorStop(0.7, '#6b7280');
+    minGrad.addColorStop(1, '#374151');
+    ctx.fillStyle = minGrad;
+    ctx.beginPath();
+    ctx.roundRect(x - 12, y + halfH, 24, minH, [0, 0, 4, 4]);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(156, 163, 175, 0.3)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x - 12, y + halfH, 24, minH, [0, 0, 4, 4]);
+    ctx.stroke();
+
+    // - symbol
+    ctx.fillStyle = '#1c1917';
+    ctx.fillText('\u2212', x, y + halfH + minH / 2);
+
+    // Voltage label with glow
+    ctx.shadowColor = 'rgba(245, 158, 11, 0.6)';
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = var_amber;
+    ctx.font = '700 14px "Share Tech Mono"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(voltage.toFixed(1) + 'V', x, y + 2);
+    ctx.shadowBlur = 0;
+
+    ctx.restore();
+  }
+
+  // ── Component Value Badge ───────────────────────────────
+  function drawValueBadge(x, y, text, color) {
+    ctx.save();
+    ctx.font = '700 10px "Share Tech Mono"';
+    const metrics = ctx.measureText(text);
+    const pw = metrics.width + 12;
+    const ph = 18;
+    const bx = x - pw / 2;
+    const by = y - ph / 2;
+
+    // Background panel
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, pw, ph, 4);
+    ctx.fill();
+
+    // Border
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.4;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, pw, ph, 4);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Text
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  // ── Premium Resistor Rendering ──────────────────────────
+  function drawResistor(x, y, label, value) {
+    ctx.save();
+    const rw = 70, rh = 24;
+    const I = calcCurrent();
+    const power = I * I * value;
+    const heat = Math.min(1, power / 10);
+
+    // Heat glow (radial gradient behind resistor)
+    if (heat > 0.03) {
+      const heatRadius = rw * 0.9;
+      const heatGrad = ctx.createRadialGradient(x, y, 0, x, y, heatRadius);
+      // Shifts from warm amber to orange-red as power increases
+      const r = Math.round(239 * heat + 245 * (1 - heat));
+      const g = Math.round(68 * heat + 158 * (1 - heat));
+      const b = Math.round(68 * heat + 11 * (1 - heat));
+      heatGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${heat * 0.2})`);
+      heatGrad.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, ${heat * 0.08})`);
+      heatGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = heatGrad;
+      ctx.beginPath();
+      ctx.arc(x, y, heatRadius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Lead-in wires (short stubs on each side of the zigzag)
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - rw / 2 - 16, y);
+    ctx.lineTo(x - rw / 2, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + rw / 2, y);
+    ctx.lineTo(x + rw / 2 + 16, y);
+    ctx.stroke();
+
+    // Zigzag body (7 segments)
+    const segs = 7;
+    const segW = rw / segs;
+    const startX = x - rw / 2;
+
+    // Color shifts green -> yellow -> orange with heat
+    let strokeColor;
+    if (heat < 0.3) {
+      strokeColor = var_green;
+    } else if (heat < 0.6) {
+      const t = (heat - 0.3) / 0.3;
+      const r = Math.round(16 + (234 - 16) * t);
+      const g = Math.round(185 + (179 - 185) * t);
+      const b = Math.round(129 + (8 - 129) * t);
+      strokeColor = `rgb(${r},${g},${b})`;
+    } else {
+      const t = (heat - 0.6) / 0.4;
+      const r = Math.round(234 + (249 - 234) * t);
+      const g = Math.round(179 + (115 - 179) * t);
+      const b = Math.round(8 + (22 - 8) * t);
+      strokeColor = `rgb(${r},${g},${b})`;
+    }
+
+    // Glow pass for zigzag
+    ctx.beginPath();
+    ctx.moveTo(startX, y);
+    for (let i = 0; i < segs; i++) {
+      const sx = startX + i * segW;
+      ctx.lineTo(sx + segW * 0.25, y - rh / 2);
+      ctx.lineTo(sx + segW * 0.75, y + rh / 2);
+      ctx.lineTo(sx + segW, y);
+    }
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = 0.15;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Main zigzag stroke
+    ctx.beginPath();
+    ctx.moveTo(startX, y);
+    for (let i = 0; i < segs; i++) {
+      const sx = startX + i * segW;
+      ctx.lineTo(sx + segW * 0.25, y - rh / 2);
+      ctx.lineTo(sx + segW * 0.75, y + rh / 2);
+      ctx.lineTo(sx + segW, y);
+    }
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Label below: "R1: 100(ohm)"
+    ctx.fillStyle = var_green;
+    ctx.font = '700 11px "Share Tech Mono"';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(label + ': ' + value + '\u03A9', x, y + rh / 2 + 10);
+
+    // Power readout (dim, smaller)
+    const pStr = power < 1 ? (power * 1000).toFixed(0) + 'mW' : power.toFixed(2) + 'W';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.4)';
+    ctx.font = '400 9px "Share Tech Mono"';
+    ctx.fillText(pStr, x, y + rh / 2 + 24);
+
+    ctx.restore();
+  }
+
+  // ── Premium Test Points (animated pulsing rings) ────────
+  function drawTestPoints(points) {
+    const t = performance.now() / 1000;
+    if (!points) return;
+    points.forEach(tp => {
+      ctx.save();
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.5 + tp.x * 0.02 + tp.y * 0.01);
+      const isActive = phase === 2;
+
+      // Outer ring
+      ctx.beginPath();
+      ctx.arc(tp.x, tp.y, 14, 0, Math.PI * 2);
+      const outerAlpha = isActive ? (0.1 + 0.3 * pulse) : (0.05 + 0.05 * pulse);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${outerAlpha})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Glow fill
+      ctx.beginPath();
+      ctx.arc(tp.x, tp.y, 14, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(56, 189, 248, ${outerAlpha * 0.3})`;
+      ctx.fill();
+
+      // Inner dot
+      ctx.beginPath();
+      ctx.arc(tp.x, tp.y, 4, 0, Math.PI * 2);
+      if (isActive) {
+        ctx.fillStyle = `rgba(56, 189, 248, ${0.6 + 0.4 * pulse})`;
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.5)';
+        ctx.shadowBlur = 8;
+      } else {
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Ring stroke on inner dot
+      ctx.beginPath();
+      ctx.arc(tp.x, tp.y, 4, 0, Math.PI * 2);
+      ctx.strokeStyle = isActive ? 'rgba(56, 189, 248, 0.6)' : 'rgba(56, 189, 248, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Label above the point
+      ctx.fillStyle = isActive ? var_sky : 'rgba(148, 163, 184, 0.4)';
+      ctx.font = '700 11px "Share Tech Mono"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(tp.label, tp.x, tp.y - 18);
+      ctx.restore();
+    });
+  }
+
+  // ── Premium Electron Particles with Trails ──────────────
+  const TRAIL_LENGTH = 4;
+
+  function initElectrons() {
+    const I = calcCurrent();
+    const speed = Math.min(3, Math.max(0.3, I * 40));
+    const count = Math.min(100, Math.max(20, Math.round(I * 350)));
+    electrons = [];
+    for (let i = 0; i < count; i++) {
+      const sizeVar = 0.8 + Math.random() * 0.4; // 0.8x to 1.2x
+      const speedVar = 0.85 + Math.random() * 0.3; // +/-15%
+      electrons.push({
+        t: Math.random(),
+        speed: speed * speedVar,
+        branch: circuitType === 'parallel' ? (Math.random() > 0.5 ? 'top' : 'bottom') : 'main',
+        sizeMultiplier: sizeVar,
+        trail: [], // stores last TRAIL_LENGTH positions
+      });
+    }
+  }
+
+  function getElectronPath(e, layout) {
+    if (circuitType === 'series') {
+      return layout.electronPath;
+    } else {
+      return e.branch === 'top' ? layout.electronPathTop : layout.electronPathBottom;
+    }
+  }
+
+  function drawElectrons(dt, layout) {
+    electrons.forEach(e => {
+      const path = getElectronPath(e, layout);
+      if (!path || path.length < 2) return;
+
+      e.t += e.speed * dt * 0.15;
+      if (e.t > 1) e.t -= 1;
+      if (e.t < 0) e.t += 1;
+
+      const pt = getPointOnPath(path, e.t);
+      if (!pt) return;
+
+      // Store trail
+      e.trail.unshift({ x: pt.x, y: pt.y });
+      if (e.trail.length > TRAIL_LENGTH) e.trail.length = TRAIL_LENGTH;
+
+      ctx.save();
+      const baseSz = e.sizeMultiplier;
+
+      // Draw trail (fading)
+      for (let ti = e.trail.length - 1; ti >= 1; ti--) {
+        const tp = e.trail[ti];
+        const fade = 1 - ti / TRAIL_LENGTH;
+        const trailR = (1.5 * baseSz) * fade;
+        if (trailR < 0.3) continue;
+        ctx.beginPath();
+        ctx.arc(tp.x, tp.y, trailR, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(56, 189, 248, ${0.12 * fade})`;
+        ctx.fill();
+      }
+
+      // Outer halo
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 6 * baseSz, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.fill();
+
+      // Middle body
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 3 * baseSz, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.4)';
+      ctx.fill();
+
+      // Bright core
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 1.5 * baseSz, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(200, 240, 255, 0.9)';
+      ctx.fill();
+
+      ctx.restore();
+    });
+  }
+
+  // ── DMM Dial ────────────────────────────────────────────
+  function drawDial() {
+    const dc = document.getElementById('dmmDial');
+    if (!dc) return;
+    const dctx = dc.getContext('2d');
+    const cx = dc.width / 2;
+    const cy = dc.height / 2;
+    const r = Math.min(cx, cy) - 8;
+
+    dctx.clearRect(0, 0, dc.width, dc.height);
+
+    // Outer ring
+    dctx.save();
+    dctx.beginPath();
+    dctx.arc(cx, cy, r, 0, Math.PI * 2);
+    dctx.strokeStyle = '#334155';
+    dctx.lineWidth = 2;
+    dctx.stroke();
+    dctx.fillStyle = '#0a0f18';
+    dctx.fill();
+
+    // Position labels
+    dctx.font = '10px "Share Tech Mono", monospace';
+    dctx.textAlign = 'center';
+    dctx.textBaseline = 'middle';
+
+    DIAL_POSITIONS.forEach(pos => {
+      const rad = (pos.angle - 90) * Math.PI / 180;
+      const lx = cx + (r - 18) * Math.cos(rad);
+      const ly = cy + (r - 18) * Math.sin(rad);
+
+      const dotR = cx + (r - 5) * Math.cos(rad);
+      const dotYPos = cy + (r - 5) * Math.sin(rad);
+      dctx.beginPath();
+      dctx.arc(dotR, dotYPos, 2, 0, Math.PI * 2);
+      dctx.fillStyle = pos.id === dmmMode ? '#38bdf8' : '#475569';
+      dctx.fill();
+
+      dctx.fillStyle = pos.id === dmmMode ? '#38bdf8' : '#94a3b8';
+      dctx.fillText(pos.label, lx, ly);
+    });
+
+    // Center knob
+    const knobGrad = dctx.createRadialGradient(cx - 4, cy - 4, 0, cx, cy, 22);
+    knobGrad.addColorStop(0, '#3a4a5a');
+    knobGrad.addColorStop(0.7, '#1e293b');
+    knobGrad.addColorStop(1, '#0f172a');
+    dctx.beginPath();
+    dctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    dctx.fillStyle = knobGrad;
+    dctx.fill();
+    dctx.strokeStyle = '#475569';
+    dctx.lineWidth = 1.5;
+    dctx.stroke();
+
+    // Indicator line
+    const iRad = (dialAngle - 90) * Math.PI / 180;
+    const ix = cx + 18 * Math.cos(iRad);
+    const iy = cy + 18 * Math.sin(iRad);
+    dctx.beginPath();
+    dctx.moveTo(cx, cy);
+    dctx.lineTo(ix, iy);
+    dctx.strokeStyle = '#38bdf8';
+    dctx.lineWidth = 3;
+    dctx.lineCap = 'round';
+    dctx.shadowColor = '#38bdf8';
+    dctx.shadowBlur = 8;
+    dctx.stroke();
+
+    dctx.restore();
+  }
+
+  document.getElementById('dmmDial').addEventListener('click', (e) => {
+    if (phase !== 2) return;
+    const dc = document.getElementById('dmmDial');
+    const rect = dc.getBoundingClientRect();
+    const x = e.clientX - rect.left - dc.width / 2;
+    const y = e.clientY - rect.top - dc.height / 2;
+    const clickAngle = Math.atan2(y, x) * 180 / Math.PI + 90;
+
+    let closest = DIAL_POSITIONS[0];
+    let minDist = Infinity;
+    DIAL_POSITIONS.forEach(pos => {
+      let diff = Math.abs(((clickAngle - pos.angle + 540) % 360) - 180);
+      if (diff < minDist) { minDist = diff; closest = pos; }
+    });
+
+    setDialPosition(closest.id);
+  });
+
+  function setDialPosition(posId) {
+    const pos = DIAL_POSITIONS.find(p => p.id === posId);
+    if (!pos || pos.id === dmmMode) return;
+
+    dmmMode = pos.id;
+    dialTargetAngle = pos.angle;
+    sound.dialClick();
+    animateDial();
+    updateDMMDisplay();
+    updateMeasurement();
+  }
+
+  function animateDial() {
+    if (dialAnimating) return;
+    dialAnimating = true;
+    const startAngle = dialAngle;
+    const startTime = performance.now();
+    const duration = 150;
+
+    function tick(now) {
+      let t = Math.min((now - startTime) / duration, 1);
+      t = 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2);
+      dialAngle = startAngle + (dialTargetAngle - startAngle) * t;
+      drawDial();
+      if (t < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        dialAngle = dialTargetAngle;
+        dialAnimating = false;
+        drawDial();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function updateMeasurement() {
+    // Placeholder — implemented in Task 7
+  }
+
+  // ── Probe Drag Handlers ─────────────────────────────────
+  function initProbeDrag() {
+    const jacks = document.querySelectorAll('.dmm-jack');
+    if (jacks.length < 3) return;
+
+    jacks[0].addEventListener('mousedown', (e) => startDrag(e, 'black'));
+    jacks[0].addEventListener('touchstart', (e) => startDrag(e, 'black'), { passive: false });
+    jacks[1].addEventListener('mousedown', (e) => startDrag(e, 'red'));
+    jacks[1].addEventListener('touchstart', (e) => startDrag(e, 'red'), { passive: false });
+    jacks[2].addEventListener('mousedown', (e) => startDrag(e, 'red'));
+    jacks[2].addEventListener('touchstart', (e) => startDrag(e, 'red'), { passive: false });
+
+    document.addEventListener('mousemove', onDragMove);
+    document.addEventListener('touchmove', onDragMove, { passive: false });
+    document.addEventListener('mouseup', onDragEnd);
+    document.addEventListener('touchend', onDragEnd);
+  }
+
+  function startDrag(e, color) {
+    if (phase !== 2 || dmmMode === 'off') return;
+    e.preventDefault();
+    probes[color].dragging = true;
+    probes[color].connected = null;
+    const pos = getEventPos(e);
+    probes[color].dragX = pos.x;
+    probes[color].dragY = pos.y;
+  }
+
+  function onDragMove(e) {
+    const active = Object.entries(probes).find(([_, p]) => p.dragging);
+    if (!active) return;
+    e.preventDefault();
+    const pos = getEventPos(e);
+    active[1].dragX = pos.x;
+    active[1].dragY = pos.y;
+  }
+
+  function onDragEnd(e) {
+    const active = Object.entries(probes).find(([_, p]) => p.dragging);
+    if (!active) return;
+    const [color, probe] = active;
+
+    const canvasEl = document.getElementById('mainCanvas');
+    const canvasRect = canvasEl.getBoundingClientRect();
+    const cx = (probe.dragX - canvasRect.left) * (canvasEl.width / canvasRect.width);
+    const cy = (probe.dragY - canvasRect.top) * (canvasEl.height / canvasRect.height);
+
+    const layout = getCurrentLayout();
+    const testPoints = layout.testPoints;
+    let hit = null;
+    for (const tp of testPoints) {
+      const dist = Math.hypot(cx - tp.x, cy - tp.y);
+      if (dist < PROBE_HIT_RADIUS * 2) { hit = tp; break; }
+    }
+
+    if (hit) {
+      probe.connected = hit.label;
+      sound.probeConnect();
+    } else {
+      probe.connected = null;
+      sound.probeDisconnect();
+    }
+    probe.dragging = false;
+    updateMeasurement();
+  }
+
+  function getEventPos(e) {
+    if (e.touches && e.touches.length > 0) {
+      return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+    return { x: e.clientX, y: e.clientY };
+  }
+
+  // ── Probe Drawing ───────────────────────────────────────
+  function drawProbes(probeCtx, probeCanvas) {
+    if (phase !== 2) return;
+
+    const layout = getCurrentLayout();
+    const testPoints = layout.testPoints;
+
+    Object.entries(probes).forEach(([color, probe]) => {
+      const wireColor = color === 'black' ? '#666666' : '#ef4444';
+
+      if (probe.dragging) {
+        const canvasRect = probeCanvas.getBoundingClientRect();
+        const pcx = (probe.dragX - canvasRect.left) * (probeCanvas.width / canvasRect.width);
+        const pcy = (probe.dragY - canvasRect.top) * (probeCanvas.height / canvasRect.height);
+        const startY = probeCanvas.height;
+        const startX = color === 'black' ? probeCanvas.width * 0.3 : probeCanvas.width * 0.7;
+
+        drawProbeWire(probeCtx, startX, startY, pcx, pcy, wireColor);
+
+        testPoints.forEach(tp => {
+          const dist = Math.hypot(pcx - tp.x, pcy - tp.y);
+          if (dist < PROBE_HIT_RADIUS * 2) {
+            probeCtx.save();
+            probeCtx.beginPath();
+            probeCtx.arc(tp.x, tp.y, 15, 0, Math.PI * 2);
+            probeCtx.fillStyle = wireColor + '33';
+            probeCtx.fill();
+            probeCtx.strokeStyle = wireColor;
+            probeCtx.lineWidth = 2;
+            probeCtx.stroke();
+            probeCtx.restore();
+          }
+        });
+      } else if (probe.connected) {
+        const tp = testPoints.find(t => t.label === probe.connected);
+        if (tp) {
+          const startY = probeCanvas.height;
+          const startX = color === 'black' ? probeCanvas.width * 0.3 : probeCanvas.width * 0.7;
+          drawProbeWire(probeCtx, startX, startY, tp.x, tp.y, wireColor);
+
+          probeCtx.save();
+          probeCtx.beginPath();
+          probeCtx.arc(tp.x, tp.y, 6, 0, Math.PI * 2);
+          probeCtx.fillStyle = wireColor;
+          probeCtx.shadowColor = wireColor;
+          probeCtx.shadowBlur = 10;
+          probeCtx.fill();
+          probeCtx.restore();
+        }
+      }
+    });
+  }
+
+  function drawProbeWire(wireCtx, x1, y1, x2, y2, color) {
+    wireCtx.save();
+    wireCtx.beginPath();
+    wireCtx.moveTo(x1, y1);
+    wireCtx.quadraticCurveTo(x1, (y1 + y2) / 2, x2, y2);
+    wireCtx.strokeStyle = color + '44';
+    wireCtx.lineWidth = 8;
+    wireCtx.stroke();
+    wireCtx.beginPath();
+    wireCtx.moveTo(x1, y1);
+    wireCtx.quadraticCurveTo(x1, (y1 + y2) / 2, x2, y2);
+    wireCtx.strokeStyle = color;
+    wireCtx.lineWidth = 3;
+    wireCtx.stroke();
+    wireCtx.restore();
+  }
+
+  // ── Smooth circuit transition ─────────────────────────
+  function switchCircuit(newType) {
+    if (newType === circuitType) return;
+    // Snapshot current layout
+    transitionFrom = getCurrentLayout();
+    circuitType = newType;
+    transitionTo = getCurrentLayout();
+    transitionProgress = 0;
+    transitionStart = performance.now();
+
+    document.getElementById('btnSeries').classList.toggle('active', newType === 'series');
+    document.getElementById('btnParallel').classList.toggle('active', newType === 'parallel');
+    updateReadouts();
+    initElectrons();
+  }
+
+  // Re-bind event listeners
+  document.getElementById('btnSeries').onclick = () => switchCircuit('series');
+  document.getElementById('btnParallel').onclick = () => switchCircuit('parallel');
+
+  // ── Main Render Loop ────────────────────────────────────
+  let lastTime = performance.now();
+
+  function render(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05); // cap dt to 50ms
+    lastTime = now;
+
+    // Handle resize
+    const area = canvas.parentElement;
+    if (canvas.width !== area.clientWidth || canvas.height !== area.clientHeight) {
+      canvas.width = area.clientWidth;
+      canvas.height = area.clientHeight;
+      gridNeedsRedraw = true;
+    }
+
+    // Rebuild grid if needed
+    if (gridNeedsRedraw || !gridCanvas) buildGridCanvas();
+
+    // Clear
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw background grid
+    ctx.drawImage(gridCanvas, 0, 0);
+
+    // Update transition
+    if (transitionProgress < 1) {
+      const elapsed = now - transitionStart;
+      transitionProgress = Math.min(1, elapsed / TRANSITION_DURATION);
+    }
+
+    // Get current layout (potentially interpolated)
+    const layout = getCurrentLayout();
+
+    // Draw all wire paths
+    if (layout.wirePaths) {
+      layout.wirePaths.forEach(p => {
+        drawWire(p);
+        drawCurrentArrows(p);
+      });
+    }
+
+    // Draw junctions
+    drawJunctions(layout.junctions);
+
+    // Draw components
+    drawBattery(layout.battery.x, layout.battery.y);
+    drawResistor(layout.r1.x, layout.r1.y, 'R1', r1);
+    drawResistor(layout.r2.x, layout.r2.y, 'R2', r2);
+
+    // Draw value badges near components
+    drawValueBadge(layout.battery.x + 38, layout.battery.y - 20, voltage.toFixed(1) + 'V', var_amber);
+    drawValueBadge(layout.r1.x, layout.r1.y - 28, r1 + '\u03A9', var_green);
+    drawValueBadge(layout.r2.x, layout.r2.y - 28, r2 + '\u03A9', var_green);
+
+    // Draw test points
+    drawTestPoints(layout.testPoints);
+
+    // Draw electrons
+    drawElectrons(dt, layout);
+
+    // Draw probes (Task 6)
+    drawProbes(ctx, canvas);
+
+    // Update DMM LCD display (Task 4)
+    updateDMMDisplay();
+
+    animFrame = requestAnimationFrame(render);
+  }
+
+  // ── Init ────────────────────────────────────────────────
+  initElectrons();
+  updateReadouts();
+  drawDial();
+  updateDMMDisplay();
+  initProbeDrag();
+  render(performance.now());
+</script>
+
+</body>
+</html>

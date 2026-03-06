@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice Area | CAET Prep</title>
+    <link rel="icon" type="image/png" href="shared/ace-sprites/ace-48-happy.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="shared/ace-theme.css">
+
+    <style>
+        /* BASE & BACKGROUND */
+        body {
+            position: relative;
+            background-color: #080C1A;
+            overflow-x: hidden;
+            min-height: 100vh;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* HD Cinematic Background */
+        .cyber-bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 50%, rgba(212, 168, 83, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(34, 211, 238, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 100%, rgba(45, 189, 137, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, rgba(8, 12, 26, 0) 0%, rgba(8, 12, 26, 0.9) 100%),
+                url('data:image/svg+xml;utf8,<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><path d="M0 40 L40 0" stroke="rgba(255,255,255,0.02)" stroke-width="1"/></svg>');
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            transform-origin: center top;
+            opacity: 0.3;
+            z-index: -2;
+            pointer-events: none;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 0 50px;
+            }
+        }
+
+        .main {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 40px 24px 100px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* HEADER */
+        .topbar {
+            background: rgba(8, 12, 26, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-logo img {
+            height: 32px;
+            filter: drop-shadow(0 0 8px rgba(212, 168, 83, 0.4));
+            transition: all 0.3s ease;
+        }
+
+        .topbar-logo:hover img {
+            filter: drop-shadow(0 0 12px rgba(212, 168, 83, 0.8));
+        }
+
+        .topbar-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .topbar-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        /* SIMULATION DECK HERO */
+        .deck-hero {
+            text-align: left;
+            margin-bottom: 48px;
+            position: relative;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(212, 168, 83, 0.1);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+            color: var(--gold);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(212, 168, 83, 0.15) inset;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #A0AEC0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-desc {
+            font-size: 18px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 600px;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── ASYMMETRICAL DECK GRID ────────────────────────────── */
+        .deck-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 32px;
+            opacity: 0;
+            animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+        }
+
+        @media (max-width: 992px) {
+            .deck-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        /* HOLOGRAPHIC 3D CARDS */
+        .holo-card {
+            position: relative;
+            background: rgba(20, 24, 38, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            overflow: hidden;
+            transition: transform 0.1s ease, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        /* Scanline Overlay */
+        .holo-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 255, 255, 0.03) 2px,
+                    rgba(255, 255, 255, 0.03) 4px);
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            z-index: 2;
+        }
+
+        /* Ambient Glow Behind Card */
+        .holo-card::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, transparent, transparent, transparent);
+            border-radius: 26px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .holo-card:hover::after {
+            opacity: 1;
+        }
+
+        /* Campaign Feature Card (Battle ACE) */
+        .card-campaign {
+            flex-direction: column;
+            height: 100%;
+            min-height: 500px;
+        }
+
+        .card-campaign::after {
+            background: linear-gradient(135deg, rgba(212, 168, 83, 0.5), transparent, rgba(212, 168, 83, 0.2));
+            box-shadow: 0 0 40px rgba(212, 168, 83, 0.2);
+        }
+
+        .card-campaign .card-bg-gfx {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: radial-gradient(circle at top right, rgba(212, 168, 83, 0.15) 0%, transparent 60%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .card-campaign .card-content {
+            padding: 48px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            transform: translateZ(30px);
+            /* 3D pop effect */
+        }
+
+        .card-campaign .tool-icon {
+            width: 80px;
+            height: 80px;
+            color: var(--gold);
+            margin-bottom: auto;
+            filter: drop-shadow(0 0 20px rgba(212, 168, 83, 0.4));
+        }
+
+        .card-campaign .badge {
+            align-self: flex-start;
+            background: var(--gold);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        .card-campaign .tool-title {
+            font-size: 40px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .card-campaign .tool-desc {
+            font-size: 16px;
+            color: var(--text-muted);
+            max-width: 90%;
+            line-height: 1.5;
+            margin-bottom: 32px;
+        }
+
+        /* Minor Stacked Cards (Flashcards & Drill) */
+        .card-minor {
+            flex-direction: row;
+            align-items: center;
+            padding: 32px;
+            height: 100%;
+            min-height: 234px;
+        }
+
+        .card-minor .card-content {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            z-index: 10;
+            transform: translateZ(20px);
+            width: 100%;
+        }
+
+        .card-minor .tool-icon-wrap {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card-minor .tool-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .card-minor .text-wrap {
+            flex: 1;
+        }
+
+        .card-minor .tool-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .card-minor .tool-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Specific Color Treatments */
+        .card-flashcards::after {
+            background: linear-gradient(135deg, rgba(45, 189, 137, 0.4), transparent, rgba(45, 189, 137, 0.1));
+            box-shadow: 0 0 30px rgba(45, 189, 137, 0.15);
+        }
+
+        .card-flashcards:hover .tool-icon-wrap {
+            background: rgba(45, 189, 137, 0.15);
+            border-color: rgba(45, 189, 137, 0.4);
+            box-shadow: 0 0 20px rgba(45, 189, 137, 0.2) inset;
+        }
+
+        .card-flashcards .tool-icon {
+            color: #2DBD89;
+            filter: drop-shadow(0 0 10px rgba(45, 189, 137, 0.3));
+        }
+
+        .card-flashcards .card-bg-gfx {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: radial-gradient(circle at right, rgba(45, 189, 137, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .card-drill::after {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.4), transparent, rgba(34, 211, 238, 0.1));
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
+        }
+
+        .card-drill:hover .tool-icon-wrap {
+            background: rgba(34, 211, 238, 0.15);
+            border-color: rgba(34, 211, 238, 0.4);
+            box-shadow: 0 0 20px rgba(34, 211, 238, 0.2) inset;
+        }
+
+        .card-drill .tool-icon {
+            color: #22d3ee;
+            filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.3));
+        }
+
+        .card-drill .card-bg-gfx {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            background: radial-gradient(circle at right, rgba(34, 211, 238, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Action Arrow */
+        .card-arrow {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateX(-10px);
+            opacity: 0.5;
+        }
+
+        .holo-card:hover .card-arrow {
+            transform: translateX(0);
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-campaign:hover .card-arrow {
+            color: #000;
+            background: var(--gold);
+            border-color: var(--gold);
+            box-shadow: 0 0 20px var(--gold);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="cyber-bg"></div>
+    <div class="cyber-grid"></div>
+
+    <header class="topbar">
+        <div class="topbar-logo">
+            <a href="dashboard.html" style="text-decoration:none;">
+                <a href="dashboard.html"><img src="shared/logo.png" alt="CAET Prep Course" class="logo-img"></a>
+            </a>
+        </div>
+        <div class="topbar-right">
+            <a href="dashboard.html" class="topbar-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Back
+            </a>
+            <button
+                onclick="if(confirm('Sign out of CAET Prep Course?')){localStorage.removeItem('ace_enrollment');localStorage.removeItem('ace_session_id');localStorage.removeItem('caet-onboarding-complete');sessionStorage.clear();window.location.href='enrollment.html';}"
+                style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:Inter,system-ui,sans-serif;transition:all 0.2s;margin-left:8px;"
+                onmouseenter="this.style.background='rgba(239,68,68,0.2)'"
+                onmouseleave="this.style.background='rgba(239,68,68,0.1)'">Sign Out</button>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="deck-hero">
+            <div class="hero-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+                Simulation Deck
+            </div>
+            <h1 class="hero-title">Practice Area</h1>
+            <p class="hero-desc">Enter the simulation. Prove what you know in the trenches. Select a combat system below
+                to load its intelligence bank into Battle ACE, Flash Cards, or Drill mode.</p>
+        </div>
+
+        <div class="deck-layout">
+
+            <!-- CAMPAIGN CARD (Battle ACE) -->
+            <a href="shared/jeopardy.html" class="holo-card card-campaign" id="card1">
+                <div class="card-bg-gfx"></div>
+                <div class="card-content">
+                    <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                        <line x1="8" y1="21" x2="16" y2="21" />
+                        <line x1="12" y1="17" x2="12" y2="21" />
+                        <circle cx="12" cy="10" r="3" />
+                    </svg>
+
+                    <div style="margin-top: auto;">
+                        <div class="badge">Featured Campaign</div>
+                        <h2 class="tool-title">Battle ACE</h2>
+                        <p class="tool-desc">A high-stakes, Jeopardy-style trivia board game against the AI. Test your
+                            mastery across all categories in a competitive simulation environment.</p>
+
+                        <div class="card-arrow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <div class="right-column">
+
+                <!-- FLASH CARDS -->
+                <a href="shared/flashcards.html" class="holo-card card-minor card-flashcards" id="card2">
+                    <div class="card-bg-gfx"></div>
+                    <div class="card-content">
+                        <div class="tool-icon-wrap">
+                            <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.5">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                                <line x1="9" y1="3" x2="9" y2="21" />
+                            </svg>
+                        </div>
+                        <div class="text-wrap">
+                            <h2 class="tool-title">Flash Cards</h2>
+                            <p class="tool-desc">Rapid-fire memory retrieval and active recall. Configure your Pomodoro
+                                focus timer.</p>
+                        </div>
+                        <div class="card-arrow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- DRILL MODE -->
+                <a href="shared/drill.html" class="holo-card card-minor card-drill" id="card3">
+                    <div class="card-bg-gfx"></div>
+                    <div class="card-content">
+                        <div class="tool-icon-wrap">
+                            <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 6v6l4 2" />
+                            </svg>
+                        </div>
+                        <div class="text-wrap">
+                            <h2 class="tool-title">Drill Mode</h2>
+                            <p class="tool-desc">Rigorous multiple-choice exams with instant feedback from the ACE
+                                Aviation Mentor AI.</p>
+                        </div>
+                        <div class="card-arrow">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7" />
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- 3D Holographic Tilt Script -->
+    <script>
+        // High-performance 3D tilt tracking using requestAnimationFrame
+        document.querySelectorAll('.holo-card').forEach(card => {
+            let rafId;
+            let currentX = 0;
+            let currentY = 0;
+            let targetX = 0;
+            let targetY = 0;
+            const ease = 0.1; // Smoothness factor
+
+            // Limit max rotation degrees
+            const maxRot = card.classList.contains('card-campaign') ? 6 : 8;
+
+            function animate() {
+                // Ease interpolation
+                currentX += (targetX - currentX) * ease;
+                currentY += (targetY - currentY) * ease;
+
+                // Calculate rotation (inverted so it tilts towards mouse)
+                const rotateX = currentY * maxRot;
+                const rotateY = currentX * -maxRot;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+
+                rafId = requestAnimationFrame(animate);
+            }
+
+            card.addEventListener('mouseenter', () => {
+                cancelAnimationFrame(rafId);
+                animate();
+            });
+
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                // Normalize to -1 to 1 range
+                targetX = (x - centerX) / centerX;
+                targetY = (y - centerY) / centerY;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                cancelAnimationFrame(rafId);
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                targetX = 0;
+                targetY = 0;
+                currentX = 0;
+                currentY = 0;
+            });
+        });
+    </script>
+    <script src="shared/js/ace-auth.js"></script>
+</body>
+
+</html>

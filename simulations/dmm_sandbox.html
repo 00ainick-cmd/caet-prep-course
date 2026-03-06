@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avionics Sandbox: Fault Isolation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;600;700;800&display=swap');
+
+        /* Simulation Deck Aesthetic */
+        :root {
+            --bg-color: #020617;
+            --panel-bg: rgba(15, 23, 42, 0.8);
+            --border-color: #334155;
+            --primary-accent: #38bdf8;
+            --warning-accent: #f59e0b;
+            --danger-accent: #ef4444;
+            --success-accent: #10b981;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .header h1 {
+            font-weight: 800;
+            color: var(--primary-accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+            margin: 0 0 10px 0;
+        }
+
+        .squawk-box {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--warning-accent);
+            padding: 15px 20px;
+            border-radius: 4px;
+            text-align: left;
+            backdrop-filter: blur(10px);
+        }
+
+        .squawk-box strong {
+            color: var(--warning-accent);
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+            height: 600px;
+        }
+
+        /* Panel Common Styles */
+        .glass-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            backdrop-filter: blur(15px);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            position: relative;
+        }
+
+        .panel-title {
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--primary-accent);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bg-color);
+            padding: 0 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        /* Schematic Area */
+        .schematic-area {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            user-select: none;
+        }
+
+        #circuit-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.1));
+        }
+
+        /* Interactive Circuit Elements in SVG */
+        .wire {
+            stroke: #475569;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 0.3s;
+        }
+
+        .wire.live {
+            stroke: var(--success-accent);
+            filter: drop-shadow(0 0 5px var(--success-accent));
+        }
+
+        .component-box {
+            fill: #1e293b;
+            stroke: var(--primary-accent);
+            stroke-width: 2;
+        }
+
+        .component-label {
+            font-family: 'Share Tech Mono', monospace;
+            fill: var(--text-main);
+            font-size: 14px;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        /* Test Nodes */
+        .test-node {
+            fill: #0f172a;
+            stroke: #94a3b8;
+            stroke-width: 2;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .test-node:hover {
+            stroke: var(--primary-accent);
+            r: 10;
+        }
+
+        .test-node.active-red {
+            fill: rgba(239, 68, 68, 0.5);
+            stroke: #ef4444;
+            r: 8;
+        }
+
+        .test-node.active-black {
+            fill: rgba(148, 163, 184, 0.5);
+            stroke: #cbd5e1;
+            r: 8;
+        }
+
+        /* Switches */
+        .switch-toggle {
+            cursor: pointer;
+        }
+
+        .switch-arm {
+            stroke: #cbd5e1;
+            stroke-width: 4;
+            stroke-linecap: round;
+            transform-origin: 150px 100px;
+            /* Adjust per switch */
+            transition: transform 0.2s;
+        }
+
+        .switch-toggle:hover .switch-arm {
+            stroke: var(--primary-accent);
+        }
+
+        /* Bulb */
+        .bulb-glow {
+            fill: transparent;
+            transition: fill 0.3s, filter 0.3s;
+        }
+
+        .bulb-glow.on {
+            fill: rgba(16, 185, 129, 0.6);
+            filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.8));
+        }
+
+        /* Instruments Area (DMM) */
+        .instruments-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dmm-body {
+            width: 280px;
+            height: 450px;
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 2px solid #334155;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 2px 5px rgba(255, 255, 255, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* DMM Screen */
+        .dmm-screen {
+            width: 90%;
+            height: 80px;
+            background: #a3b18a;
+            /* Classic LCD green-grey */
+            border: 4px solid #020617;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            box-sizing: border-box;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .dmm-screen.backlight {
+            background: #d9fed3;
+            box-shadow: inset 0 0 15px rgba(16, 185, 129, 0.5), 0 0 10px rgba(16, 185, 129, 0.2);
+        }
+
+        .dmm-readout {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 3rem;
+            color: #1e293b;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .dmm-unit {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2rem;
+            color: #1e293b;
+            font-weight: 800;
+        }
+
+        .dmm-error {
+            color: #ef4444 !important;
+        }
+
+        /* DMM Dial */
+        .dmm-dial-container {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: #334155;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+        }
+
+        .dmm-dial {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            border: 2px solid #475569;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+        }
+
+        .dmm-dial-indicator {
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 20px;
+            background: var(--primary-accent);
+            border-radius: 2px;
+            box-shadow: 0 0 5px var(--primary-accent);
+        }
+
+        .dial-label {
+            position: absolute;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        .dial-label.active {
+            color: #fff;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+
+        .dl-off {
+            top: 10px;
+            left: 55px;
+        }
+
+        .dl-vdc {
+            top: 55px;
+            right: 10px;
+        }
+
+        .dl-ohm {
+            top: 55px;
+            left: 10px;
+        }
+
+        /* Probes & Ports */
+        .dmm-ports {
+            display: flex;
+            gap: 30px;
+        }
+
+        .port {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #020617;
+            border: 2px solid #475569;
+            box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .port-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Draggable Probes */
+        .probe-dock {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .probe {
+            width: 15px;
+            height: 120px;
+            border-radius: 3px;
+            cursor: grab;
+            position: absolute;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.5));
+            /* Start positioned in the dock relative to body, initialized by JS */
+        }
+
+        .probe:active {
+            cursor: grabbing;
+        }
+
+        .probe-tip {
+            width: 4px;
+            height: 30px;
+            background: #cbd5e1;
+            border-radius: 2px 2px 0 0;
+            border: 1px solid #94a3b8;
+        }
+
+        .probe-red .probe-body {
+            width: 100%;
+            height: 90px;
+            background: linear-gradient(to right, #dc2626, #991b1b, #dc2626);
+            border-radius: 2px;
+        }
+
+        .probe-black .probe-body {
+            width: 100%;
+            height: 90px;
+            background: linear-gradient(to right, #475569, #1e293b, #475569);
+            border-radius: 2px;
+        }
+
+        /* Assessment Menu */
+        .assessment-panel {
+            margin-top: 20px;
+            width: 100%;
+            max-width: 1200px;
+            display: none;
+            /* Shown when fault is suspected */
+        }
+
+        .btn {
+            background: transparent;
+            border: 1px solid var(--primary-accent);
+            color: var(--primary-accent);
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-family: 'Share Tech Mono';
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: rgba(56, 189, 248, 0.1);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn-action {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 10px;
+            padding: 15px;
+            font-family: 'Inter';
+            color: var(--text-main);
+            border-color: var(--border-color);
+        }
+
+        .btn-action:hover {
+            border-color: var(--primary-accent);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Avionics Diagnostic Sandbox</h1>
+        <div class="squawk-box">
+            <strong>Squawk:</strong> "During pre-flight, right wing green Navigation Light is INOP. Left and tail lights
+            operate normally. The pilot reports they swapped the bulb and it is still INOP. Isolate the fault using the
+            DMM."
+        </div>
+    </div>
+
+    <div class="workspace">
+
+        <!-- Interactive Circuit Schematic -->
+        <div class="glass-panel schematic-area" id="schem-container">
+            <div class="panel-title">System Schematic: Nav Lights (Right Wing)</div>
+
+            <svg id="circuit-svg" viewBox="0 0 800 500">
+                <!-- Grid Background -->
+                <defs>
+                    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5" />
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#grid)" />
+
+                <!-- Battery -->
+                <g class="component" transform="translate(50, 400)">
+                    <rect class="component-box" x="0" y="0" width="60" height="40" rx="4" />
+                    <text class="component-label" x="30" y="25">BAT</text>
+                    <path d="M 30 0 L 30 -20" stroke="#475569" stroke-width="4" />
+                    <path d="M 30 40 L 30 60 L 10 60 M 15 65 L 45 65 M 20 70 L 40 70 M 25 75 L 35 75" stroke="#94a3b8"
+                        stroke-width="2" fill="none" /> <!-- Ground symbol -->
+                </g>
+
+                <!-- Battery Bus Wire -->
+                <path class="wire" id="wire-bat-bus" d="M 80 380 L 80 100 L 120 100" />
+
+                <!-- Master Switch -->
+                <g class="switch-toggle" id="sw-master" onclick="toggleSwitch('master')">
+                    <circle cx="150" cy="100" r="25" fill="transparent" />
+                    <circle cx="120" cy="100" r="4" fill="#94a3b8" />
+                    <circle cx="180" cy="100" r="4" fill="#94a3b8" />
+                    <line class="switch-arm" id="arm-master" x1="120" y1="100" x2="165" y2="70" /> <!-- Open state -->
+                    <text class="component-label" x="150" y="60">MASTER SW</text>
+                </g>
+
+                <!-- Main Bus -->
+                <path class="wire" id="wire-main-bus" d="M 180 100 L 250 100 L 250 200 L 300 200" />
+                <text class="component-label" x="220" y="115">MAIN BUS</text>
+
+                <!-- Circuit Breaker -->
+                <g class="component" transform="translate(300, 185)">
+                    <path d="M 0 15 C 10 -5, 20 -5, 30 15" stroke="#475569" stroke-width="4" fill="none" />
+                    <text class="component-label" x="15" y="-5">CB_NAV</text>
+                </g>
+
+                <!-- Wire Loom Segment A (Cockpit to Wing Root) -->
+                <path class="wire" id="wire-loom-a" d="M 330 200 L 500 200" />
+
+                <!-- Wing Root Disconnect (Connector) -->
+                <g class="component" transform="translate(500, 190)">
+                    <rect class="component-box" x="0" y="0" width="20" height="20" rx="2" />
+                    <text class="component-label" x="10" y="35">P101</text>
+                </g>
+
+                <!-- Test Node 1: Connector Input -->
+                <circle class="test-node" id="node-1" data-node="N1" cx="490" cy="200" r="6" />
+
+                <!-- Wire Loom Segment B (Wing Root to Socket) - FAULT LOCATED HERE -->
+                <path class="wire" id="wire-loom-b" d="M 520 200 L 700 200" />
+                <path class="wire" id="wire-fault-gap" d="M 600 200 L 620 200" stroke-opacity="1" />
+                <!-- Visible gap for logic, hidden via CSS initially if desired, or we just render it complete and logic handles it -->
+
+                <!-- Test Node 2: Connector Output -->
+                <circle class="test-node" id="node-2" data-node="N2" cx="530" cy="200" r="6" />
+
+                <!-- Test Node 3: Socket Input -->
+                <circle class="test-node" id="node-3" data-node="N3" cx="690" cy="200" r="6" />
+
+                <!-- Nav Light Socket & Bulb -->
+                <g class="component" transform="translate(700, 180)">
+                    <rect class="component-box" x="0" y="0" width="40" height="60" rx="4" />
+                    <circle class="bulb-glow" id="bulb" cx="20" cy="-20" r="15" />
+                    <path d="M 15 -10 C 10 -25, 30 -25, 25 -10" stroke="#fde047" stroke-width="2" fill="none" />
+                    <path d="M 5 -20 Q 20 -40 35 -20 Z" stroke="#10b981" stroke-width="2" fill="none"
+                        stroke-opacity="0.5" /> <!-- Green glass cover -->
+                    <text class="component-label" x="20" y="80">RT NAV (DS1)</text>
+                </g>
+
+                <!-- Ground Wire from Socket -->
+                <path class="wire" id="wire-gnd" d="M 720 240 L 720 350 L 700 350" />
+
+                <!-- Test Node 4: Ground Terminal -->
+                <circle class="test-node" id="node-4" data-node="GND" cx="720" cy="260" r="6" />
+
+                <!-- Airframe Ground Point -->
+                <g transform="translate(680, 350)">
+                    <path d="M 20 0 L 20 20 L 0 20 M 5 25 L 35 25 M 10 30 L 30 30 M 15 35 L 25 35" stroke="#94a3b8"
+                        stroke-width="2" fill="none" />
+                </g>
+
+                <!-- Standalone Ground Node for common DMM reference -->
+                <circle class="test-node" id="node-airframe" data-node="AGND" cx="690" cy="330" r="6" />
+                <text class="component-label" x="650" y="335">AIRFRAME</text>
+
+                <!-- Legend / Labels -->
+                <text x="20" y="480" fill="#64748b" font-family="'Share Tech Mono'" font-size="12px">DRAG PROBES TO TEST
+                    NODES (CIRCLES). EVALUATE POTENTIAL DIFFERENCE.</text>
+            </svg>
+        </div>
+
+        <!-- DMM Instrument -->
+        <div class="glass-panel instruments-area">
+            <div class="panel-title">Instrument Panel</div>
+
+            <div class="dmm-body">
+                <div class="dmm-screen" id="dmm-screen">
+                    <span class="dmm-readout" id="dmm-val">----</span>
+                    <span class="dmm-unit" id="dmm-unit"></span>
+                </div>
+
+                <div class="dmm-dial-container">
+                    <div class="dial-label dl-off active" id="lbl-off">OFF</div>
+                    <div class="dial-label dl-vdc" id="lbl-vdc">VDC</div>
+                    <div class="dial-label dl-ohm" id="lbl-ohm">Ω</div>
+                    <div class="dmm-dial" id="dmm-dial" onclick="cycleDial()">
+                        <div class="dmm-dial-indicator"></div>
+                    </div>
+                </div>
+
+                <div class="dmm-ports">
+                    <div class="port">
+                        <div class="port-label">V/Ω</div>
+                    </div>
+                    <div class="port">
+                        <div class="port-label">COM</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Probes (Absolutely positioned by JS, initially placed here purely for layout reference) -->
+            <div class="probe-dock" style="visibility: hidden; position:absolute;">
+                <div class="probe probe-red" id="probe-red">
+                    <div class="probe-tip"></div>
+                    <div class="probe-body"></div>
+                </div>
+                <div class="probe probe-black" id="probe-black">
+                    <div class="probe-tip"></div>
+                    <div class="probe-body"></div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="showAssessment()" style="margin-top: 50px;">I've isolated the fault ➔</button>
+        </div>
+    </div>
+
+    <!-- Assessment Form -->
+    <div class="glass-panel assessment-panel" id="assessment-panel">
+        <div class="panel-title">Diagnostic Conclusion Log</div>
+        <p style="margin-top:20px; color: var(--text-muted);">Based on your meter readings, what is the corrective
+            action?</p>
+
+        <button class="btn btn-action" onclick="submitAnswer('Replace Master Switch')">Replace Master Switch (Contacts
+            Burned)</button>
+        <button class="btn btn-action" onclick="submitAnswer('Replace Right Nav Bulb')">Replace Right Nav Bulb (Filament
+            Open)</button>
+        <button class="btn btn-action" onclick="submitAnswer('Repair Open Wire in Loom B')">Repair Open Wire in Loom B
+            (Wing leading edge)</button>
+        <button class="btn btn-action" onclick="submitAnswer('Clean Airframe Ground')">Clean Airframe Ground Connection
+            (High Resistance)</button>
+
+        <div id="feedback-msg" style="margin-top: 15px; font-weight: bold; font-family: 'Share Tech Mono';"></div>
+    </div>
+
+    <!-- Logic Engine -->
+    <script>
+        // --- Logical State Engine ---
+        let simState = {
+            switchMaster: false, // false = open, true = closed
+            dmmMode: 'OFF',      // OFF, VDC, OHM
+            probeRedLoc: null,   // null, or node ID ('N1', 'N2', etc.)
+            probeBlackLoc: null,
+
+            // The Fault: 
+            // - Loom B is OPEN (broken wire).
+            // - Bulb is GOOD (~2 ohms).
+            // - Ground is GOOD (0 ohms).
+            faultType: 'OPEN_WIRE_B'
+        };
+
+        // Node Definition (Voltages relative to ground, and Resistance logic paths)
+        // We calculate voltage dynamically based on switch state and the fault.
+        const NODES = ['N1', 'N2', 'N3', 'GND', 'AGND'];
+
+        // --- Drag and Drop Logic ---
+        let draggedProbe = null;
+        let pOffsetX = 0, pOffsetY = 0;
+
+        // Initialize probes into the DOM body so they can move over everything
+        const probeRed = document.getElementById('probe-red');
+        const probeBlack = document.getElementById('probe-black');
+        document.body.appendChild(probeRed);
+        document.body.appendChild(probeBlack);
+
+        // Initial positions (bottom right)
+        probeRed.style.left = (window.innerWidth / 2 + 100) + 'px';
+        probeRed.style.top = '500px';
+        probeRed.style.visibility = 'visible';
+
+        probeBlack.style.left = (window.innerWidth / 2 + 150) + 'px';
+        probeBlack.style.top = '500px';
+        probeBlack.style.visibility = 'visible';
+
+        function startDrag(e) {
+            draggedProbe = e.currentTarget;
+            let rect = draggedProbe.getBoundingClientRect();
+            // Store offset so it drags naturally from grab point
+            pOffsetX = e.clientX - rect.left;
+            pOffsetY = e.clientY - rect.top;
+
+            // Un-snap logic
+            const id = draggedProbe.id === 'probe-red' ? 'red' : 'black';
+            if (simState[`probe${id === 'red' ? 'Red' : 'Black'}Loc`]) {
+                const prevNodeId = getDomNodeIdByDataNode(simState[`probe${id === 'red' ? 'Red' : 'Black'}Loc`]);
+                document.getElementById(prevNodeId).classList.remove(`active-${id}`);
+                simState[`probe${id === 'red' ? 'Red' : 'Black'}Loc`] = null;
+                updateEngine();
+            }
+        }
+
+        function doDrag(e) {
+            if (!draggedProbe) return;
+            draggedProbe.style.left = (e.clientX - pOffsetX) + 'px';
+            draggedProbe.style.top = (e.clientY - pOffsetY) + 'px';
+        }
+
+        function endDrag(e) {
+            if (!draggedProbe) return;
+
+            // Check drop target
+            let droppedOnNode = null;
+            const nodes = document.querySelectorAll('.test-node');
+
+            // Calculate center of probe tip
+            const rect = draggedProbe.getBoundingClientRect();
+            const tipX = rect.left + 7.5; // width 15/2
+            const tipY = rect.top;
+
+            nodes.forEach(node => {
+                const nRect = node.getBoundingClientRect();
+                const nCX = nRect.left + nRect.width / 2;
+                const nCY = nRect.top + nRect.height / 2;
+
+                // Dist threshold 20px
+                if (Math.hypot(tipX - nCX, tipY - nCY) < 25) {
+                    droppedOnNode = node;
+                }
+            });
+
+            const pColor = draggedProbe.id === 'probe-red' ? 'red' : 'black';
+
+            if (droppedOnNode) {
+                // Snap
+                const nRect = droppedOnNode.getBoundingClientRect();
+                draggedProbe.style.left = (nRect.left + nRect.width / 2 - 7.5) + 'px'; // center horizontally
+                draggedProbe.style.top = (nRect.top + nRect.height / 2 - 0) + 'px'; // tip exactly on center
+
+                const nodeCode = droppedOnNode.getAttribute('data-node');
+
+                // Update State
+                simState[`probe${pColor === 'red' ? 'Red' : 'Black'}Loc`] = nodeCode;
+                droppedOnNode.classList.add(`active-${pColor}`);
+            }
+
+            draggedProbe = null;
+            updateEngine();
+        }
+
+        probeRed.addEventListener('mousedown', startDrag);
+        probeBlack.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', doDrag);
+        document.addEventListener('mouseup', endDrag);
+
+        function getDomNodeIdByDataNode(dataNode) {
+            const el = document.querySelector(`.test-node[data-node="${dataNode}"]`);
+            return el ? el.id : null;
+        }
+
+        // --- Interactive Switch Logic ---
+        function toggleSwitch(id) {
+            if (id === 'master') {
+                simState.switchMaster = !simState.switchMaster;
+                const arm = document.getElementById('arm-master');
+                // Rotate arm to Close the circuit visually
+                arm.style.transform = simState.switchMaster ? "rotate(25deg)" : "rotate(0deg)";
+
+                // Visually light up upstream wires
+                const wires = document.querySelectorAll('#wire-main-bus, #wire-loom-a');
+                wires.forEach(w => {
+                    if (simState.switchMaster) w.classList.add('live');
+                    else w.classList.remove('live');
+                });
+
+                // Note: Loom B does not go live because there is an open fault!
+
+                updateEngine();
+            }
+        }
+
+        // --- DMM Dial Logic ---
+        function cycleDial() {
+            const dial = document.getElementById('dmm-dial');
+            const modes = ['OFF', 'VDC', 'OHM'];
+            let idx = modes.indexOf(simState.dmmMode);
+            idx = (idx + 1) % modes.length;
+            simState.dmmMode = modes[idx];
+
+            document.querySelectorAll('.dial-label').forEach(el => el.classList.remove('active'));
+
+            if (simState.dmmMode === 'OFF') {
+                dial.style.transform = 'rotate(0deg)';
+                document.getElementById('lbl-off').classList.add('active');
+            } else if (simState.dmmMode === 'VDC') {
+                dial.style.transform = 'rotate(100deg)';
+                document.getElementById('lbl-vdc').classList.add('active');
+            } else if (simState.dmmMode === 'OHM') {
+                dial.style.transform = 'rotate(-100deg)';
+                document.getElementById('lbl-ohm').classList.add('active');
+            }
+            updateEngine();
+        }
+
+        // --- Core Evaluation Engine ---
+        function updateEngine() {
+            const screen = document.getElementById('dmm-screen');
+            const valEl = document.getElementById('dmm-val');
+            const unitEl = document.getElementById('dmm-unit');
+
+            // Reset UI
+            valEl.classList.remove('dmm-error');
+            screen.classList.remove('backlight');
+
+            if (simState.dmmMode === 'OFF') {
+                valEl.innerText = '----';
+                unitEl.innerText = '';
+                return;
+            }
+
+            // Power On screen behavior
+            screen.classList.add('backlight');
+
+            const rLoc = simState.probeRedLoc;
+            const bLoc = simState.probeBlackLoc;
+
+            if (!rLoc || !bLoc) {
+                // Open loop
+                if (simState.dmmMode === 'VDC') {
+                    valEl.innerText = '0.00';
+                    unitEl.innerText = 'VDC';
+                } else {
+                    valEl.innerText = 'OL';
+                    unitEl.innerText = 'MΩ';
+                }
+                return;
+            }
+
+            // Define node absolute potentials
+            let pV = { N1: 0, N2: 0, N3: 0, GND: 0, AGND: 0 };
+
+            if (simState.switchMaster) {
+                pV.N1 = 28.1; // Connector input is live
+                pV.N2 = 28.1; // Connector output is live
+                // FAULT: Open between N2 and N3
+                pV.N3 = 0.0;  // Socket receives nothing
+                pV.GND = 0.0;
+                pV.AGND = 0.0;
+            }
+
+            if (simState.dmmMode === 'VDC') {
+                let vRed = pV[rLoc];
+                let vBlack = pV[bLoc];
+                let reading = vRed - vBlack;
+
+                valEl.innerText = Math.abs(reading) < 0.1 ? "0.00" : reading.toFixed(2);
+                unitEl.innerText = "VDC";
+            }
+            else if (simState.dmmMode === 'OHM') {
+                // Saftey Check: Don't measure Ohms on live circuit
+                if (simState.switchMaster) {
+                    if (pV[rLoc] > 0 || pV[bLoc] > 0) {
+                        valEl.innerText = "ERR";
+                        unitEl.innerText = "LIVE!";
+                        valEl.classList.add('dmm-error');
+                        return;
+                    }
+                }
+
+                // Calculate resistance map (Master is OFF)
+                // Knowns: 
+                // GND to AGND = 0.1 ohm
+                // N3 to GND through bulb = 1.2 ohms
+                // N2 to N3 = OPEN (OL)
+                // N1 to N2 = 0 ohms (Connector)
+
+                let res = getResistance(rLoc, bLoc);
+                if (res === Infinity) {
+                    valEl.innerText = "OL";
+                    unitEl.innerText = "MΩ";
+                } else {
+                    valEl.innerText = res.toFixed(1);
+                    unitEl.innerText = "Ω";
+                }
+            }
+        }
+
+        function getResistance(nodeA, nodeB) {
+            if (nodeA === nodeB) return 0.0;
+            const pair = [nodeA, nodeB].sort().join('-');
+
+            // Define static resistance map based on fault
+            const rMap = {
+                'AGND-GND': 0.1,
+                'AGND-N3': 1.3, // GND(0.1) + Bulb(1.2)
+                'GND-N3': 1.2,  // Just the bulb
+                'N1-N2': 0.1,   // Connector
+                // N2 to N3 is the OPEN fault, so anything crossing it is Infinity
+            };
+
+            return rMap[pair] !== undefined ? rMap[pair] : Infinity;
+        }
+
+        // --- Assessment ---
+        function showAssessment() {
+            document.getElementById('assessment-panel').style.display = 'block';
+            window.scrollTo({
+                top: document.body.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function submitAnswer(ans) {
+            const msg = document.getElementById('feedback-msg');
+
+            if (ans === 'Repair Open Wire in Loom B') {
+                msg.style.color = 'var(--success-accent)';
+                msg.innerHTML = "CORRECT. Using the DMM, you identified 28V at the wing root (N2), but 0V at the socket (N3). Measuring resistance across Loom B confirms an Open Circuit 'OL'. Fault isolated!";
+
+                // Trigger visual fix
+                document.getElementById('wire-fault-gap').style.strokeOpacity = 0; // Close the gap visually
+                document.getElementById('wire-loom-b').classList.add('live'); // light it up if switch is on
+
+                if (simState.switchMaster) {
+                    document.getElementById('bulb').classList.add('on');
+                }
+
+            } else {
+                msg.style.color = 'var(--danger-accent)';
+                msg.innerHTML = `INCORRECT. You selected '${ans}'. If you probe correctly, you will find Voltage at N2, but not N3, proving the component upstream of N3 is faulty. Keep troubleshooting.`;
+            }
+        }
+
+    </script>
+</body>
+
+</html>

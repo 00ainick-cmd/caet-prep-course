@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learner's Journey | CAET Prep</title>
+    <link rel="icon" type="image/png" href="shared/ace-sprites/ace-48-happy.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="shared/ace-theme.css">
+
+    <style>
+        /* Side nav removed — lives in training pages only */
+
+
+        @media (max-width: 480px) {
+            #moduleGrid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 12px !important;
+            }
+        }
+
+        /* BASE & BACKGROUND */
+        body {
+            position: relative;
+            background-color: #080C1A;
+            overflow-x: hidden;
+            min-height: 100vh;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* HD Cinematic Background */
+        .cyber-bg {
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 15% 50%, rgba(212, 168, 83, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(34, 211, 238, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 100%, rgba(45, 189, 137, 0.05) 0%, transparent 50%),
+                linear-gradient(180deg, rgba(8, 12, 26, 0) 0%, rgba(8, 12, 26, 0.9) 100%),
+                url('data:image/svg+xml;utf8,<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><path d="M0 40 L40 0" stroke="rgba(255,255,255,0.02)" stroke-width="1"/></svg>');
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+            transform-origin: center top;
+            opacity: 0.3;
+            z-index: -2;
+            pointer-events: none;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 0 50px;
+            }
+        }
+
+        .main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 48px 24px 100px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* HEADER */
+        .topbar {
+            background: rgba(8, 12, 26, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-logo img {
+            height: 32px;
+            filter: drop-shadow(0 0 8px rgba(212, 168, 83, 0.4));
+            transition: all 0.3s ease;
+        }
+
+        .topbar-logo:hover img {
+            filter: drop-shadow(0 0 12px rgba(212, 168, 83, 0.8));
+        }
+
+        .topbar-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .topbar-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+        }
+
+        /* DECK HERO */
+        .deck-hero {
+            text-align: left;
+            margin-bottom: 48px;
+            position: relative;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(212, 168, 83, 0.1);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+            color: var(--gold);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 20px rgba(212, 168, 83, 0.15) inset;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #A0AEC0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-desc {
+            font-size: 18px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 600px;
+        }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* CONTENT LAYOUT */
+        .journey-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            opacity: 0;
+            animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+        }
+
+        /* HOLOGRAPHIC CARDS */
+        .holo-card {
+            position: relative;
+            background: rgba(20, 24, 38, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            overflow: hidden;
+            transition: transform 0.1s ease, box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        /* Scanline Overlay */
+        .holo-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(255, 255, 255, 0.03) 2px,
+                    rgba(255, 255, 255, 0.03) 4px);
+            pointer-events: none;
+            mix-blend-mode: overlay;
+            z-index: 2;
+        }
+
+        /* Ambient Glow */
+        .holo-card::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, transparent, transparent, transparent);
+            border-radius: 26px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .holo-card:hover::after {
+            opacity: 1;
+        }
+
+        /* HOW IT WORKS CARD */
+        .card-briefing {
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .card-briefing::after {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.3), transparent, rgba(34, 211, 238, 0.1));
+            box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
+        }
+
+        .card-briefing .card-bg-gfx {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: radial-gradient(circle at top right, rgba(34, 211, 238, 0.1) 0%, transparent 60%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .briefing-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 32px 40px 0;
+            z-index: 10;
+            position: relative;
+        }
+
+        .briefing-icon-wrap {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(34, 211, 238, 0.1);
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            flex-shrink: 0;
+        }
+
+        .briefing-icon-wrap svg {
+            width: 28px;
+            height: 28px;
+            color: #22d3ee;
+            filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.4));
+        }
+
+        .briefing-label {
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #22d3ee;
+            margin-bottom: 2px;
+        }
+
+        .briefing-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .briefing-content {
+            padding: 24px 40px 36px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .briefing-content ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .briefing-content li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .briefing-content li .li-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: rgba(212, 168, 83, 0.1);
+            border: 1px solid rgba(212, 168, 83, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+            color: var(--gold);
+        }
+
+        .briefing-content li .li-icon svg {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* LAUNCH CTA CARD */
+        .card-launch {
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .card-launch::after {
+            background: linear-gradient(135deg, rgba(212, 168, 83, 0.5), transparent, rgba(212, 168, 83, 0.2));
+            box-shadow: 0 0 40px rgba(212, 168, 83, 0.2);
+        }
+
+        .card-launch .card-bg-gfx {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background: radial-gradient(circle at bottom right, rgba(212, 168, 83, 0.12) 0%, transparent 60%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .launch-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 36px 40px;
+            z-index: 10;
+            position: relative;
+            gap: 24px;
+        }
+
+        .launch-left {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex: 1;
+        }
+
+        .launch-icon-wrap {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(212, 168, 83, 0.1);
+            border: 1px solid rgba(212, 168, 83, 0.3);
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .launch-icon-wrap svg {
+            width: 36px;
+            height: 36px;
+            color: var(--gold);
+            filter: drop-shadow(0 0 15px rgba(212, 168, 83, 0.5));
+        }
+
+        .card-launch:hover .launch-icon-wrap {
+            background: rgba(212, 168, 83, 0.2);
+            border-color: rgba(212, 168, 83, 0.5);
+            box-shadow: 0 0 25px rgba(212, 168, 83, 0.3) inset;
+            transform: scale(1.05);
+        }
+
+        .launch-text .launch-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
+        .launch-text .launch-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .launch-text .launch-title span {
+            color: var(--gold);
+        }
+
+        /* Action Arrow */
+        .card-arrow {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: translateX(-10px);
+            opacity: 0.5;
+            flex-shrink: 0;
+        }
+
+        .holo-card:hover .card-arrow {
+            transform: translateX(0);
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .card-launch:hover .card-arrow {
+            color: #000;
+            background: var(--gold);
+            border-color: var(--gold);
+            box-shadow: 0 0 20px var(--gold);
+        }
+
+        /* ACE MASCOT */
+        .ace-mascot {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 32px;
+            opacity: 0;
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+        }
+
+        .ace-mascot img {
+            width: 100px;
+            height: 100px;
+            image-rendering: pixelated;
+            filter: drop-shadow(0 0 20px rgba(212, 168, 83, 0.2));
+        }
+
+        .ace-speech {
+            padding: 14px 20px;
+            background: rgba(212, 168, 83, 0.06);
+            border: 1px solid rgba(212, 168, 83, 0.2);
+            border-left: 3px solid var(--gold);
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            box-shadow: 0 0 15px rgba(212, 168, 83, 0.08) inset;
+        }
+
+        .ace-speech strong {
+            color: var(--gold);
+        }
+
+        /* BACK BUTTON */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 12px;
+            opacity: 0;
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+        }
+
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        @media (max-width: 700px) {
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .launch-inner {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .launch-left {
+                flex-direction: column;
+            }
+
+            .briefing-header {
+                padding: 24px 24px 0;
+            }
+
+            .briefing-content {
+                padding: 20px 24px 28px;
+            }
+
+            .ace-mascot {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cyber-bg"></div>
+    <div class="cyber-grid"></div>
+
+    <header class="topbar">
+        <div class="topbar-logo">
+            <a href="dashboard.html" style="text-decoration:none;">
+                <img src="shared/logo.png" alt="CAET Prep Course" class="logo-img">
+            </a>
+        </div>
+        <div class="topbar-right">
+            <a href="dashboard.html" class="topbar-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+                Back to Dashboard
+            </a>
+            <button
+                onclick="if(confirm('Sign out of CAET Prep Course?')){localStorage.removeItem('ace_enrollment');localStorage.removeItem('ace_session_id');localStorage.removeItem('caet-onboarding-complete');sessionStorage.clear();window.location.href='enrollment.html';}"
+                style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#ef4444;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:Inter,system-ui,sans-serif;transition:all 0.2s;margin-left:8px;"
+                onmouseenter="this.style.background='rgba(239,68,68,0.2)'"
+                onmouseleave="this.style.background='rgba(239,68,68,0.1)'">Sign Out</button>
+        </div>
+    </header>
+
+    <main class="main">
+
+        <!-- ACE MASCOT -->
+        <div class="ace-mascot">
+            <img src="shared/ace-sprites/ace-192-proud.png" alt="ACE">
+            <div class="ace-speech">
+                Welcome to the <strong>Learner's Journey</strong>. This is your guided path through every CAET
+                objective — one node at a time. Build your technical foundation here.
+            </div>
+        </div>
+
+        <!-- HERO -->
+        <div class="deck-hero">
+            <div class="hero-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                </svg>
+                Flight Plan
+            </div>
+            <h1 class="hero-title">The Learner's Journey</h1>
+            <p class="hero-desc">A guided, node-based microlesson adventure. Master CAET standards step-by-step through
+                sequential learning nodes grouped by category.</p>
+        </div>
+
+
+        <!-- PROGRESS DASHBOARD -->
+        <div class="holo-card" id="progressDashboard" style="padding:0;overflow:hidden;">
+            <div class="card-bg-gfx"></div>
+            <div style="padding:28px 28px 8px;">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+                    <div
+                        style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,rgba(212,168,83,0.2),rgba(212,168,83,0.05));border:1px solid rgba(212,168,83,0.2);display:flex;align-items:center;justify-content:center;">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#D4A853" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div
+                            style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#D4A853;font-weight:700;">
+                            Your Progress</div>
+                        <div style="font-size:20px;font-weight:800;color:#e0e0e0;letter-spacing:-0.5px;">Journey
+                            Completion</div>
+                    </div>
+                    <div id="overallBadge" style="margin-left:auto;"></div>
+                </div>
+
+                <!-- Overall progress bar -->
+                <div
+                    style="background:rgba(255,255,255,0.04);border-radius:10px;height:10px;margin-bottom:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.06);">
+                    <div id="overallBar"
+                        style="height:100%;border-radius:10px;transition:width 0.8s cubic-bezier(0.16,1,0.3,1);background:linear-gradient(90deg, #D4A853, #f59e0b);width:0%;box-shadow:0 0 12px rgba(212,168,83,0.4);">
+                    </div>
+                </div>
+                <div id="overallLabel" style="text-align:center;font-size:12px;color:#6b7280;margin-bottom:20px;"></div>
+            </div>
+
+            <!-- Module circles grid -->
+            <div style="padding:0 20px 24px;">
+                <div id="moduleGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;"></div>
+            </div>
+
+            <!-- 75% threshold note -->
+            <div
+                style="padding:12px 28px;background:rgba(255,255,255,0.02);border-top:1px solid rgba(255,255,255,0.04);text-align:center;">
+                <span style="font-size:11px;color:#52525b;">Complete 75% of each module to achieve <span
+                        style="color:#D4A853;font-weight:600;">Journey Complete</span> status</span>
+            </div>
+        </div>
+
+        <div class="journey-layout">
+
+            <!-- BRIEFING CARD -->
+            <div class="holo-card card-briefing" id="cardBriefing">
+                <div class="card-bg-gfx"></div>
+                <div class="briefing-header">
+                    <div class="briefing-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 16v-4M12 8h.01" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="briefing-label">Mission Briefing</div>
+                        <div class="briefing-title">How It Works</div>
+                    </div>
+                </div>
+                <div class="briefing-content">
+                    <ul>
+                        <li>
+                            <div class="li-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </div>
+                            <span>The Journey is composed of <strong>sequential learning nodes</strong>, grouped by
+                                CAET categories.</span>
+                        </li>
+                        <li>
+                            <div class="li-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </div>
+                            <span>Use the <strong>left sidebar navigation</strong> in the portal to jump between modules
+                                and topics.</span>
+                        </li>
+                        <li>
+                            <div class="li-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </div>
+                            <span>Read the <strong>Objectives</strong>, <strong>Core Principles</strong>, and complete
+                                any interactive checkpoints.</span>
+                        </li>
+                        <li>
+                            <div class="li-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                            </div>
+                            <span>Complete lessons and pass knowledge checks to fill your progress circles. Score
+                                <strong>75% or higher</strong> in every module to achieve <strong>Journey
+                                    Complete</strong> status.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- LAUNCH CTA -->
+            <a href="training_modules/W1-Z1-N1_training.html" class="holo-card card-launch" id="cardLaunch">
+                <div class="card-bg-gfx"></div>
+                <div class="launch-inner">
+                    <div class="launch-left">
+                        <div class="launch-icon-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path
+                                    d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+                                <path
+                                    d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+                                <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+                                <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+                            </svg>
+                        </div>
+                        <div class="launch-text">
+                            <div class="launch-subtitle">Begin your technical foundation</div>
+                            <div class="launch-title">Launch <span>Journey</span></div>
+                        </div>
+                    </div>
+                    <div class="card-arrow">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                    </div>
+                </div>
+            </a>
+
+        </div>
+
+        <!-- BACK LINK -->
+        <a href="dashboard.html" class="back-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            Return to Dashboard
+        </a>
+
+    </main>
+
+    <!-- 3D Holographic Tilt Script -->
+    <script>
+        document.querySelectorAll('.holo-card').forEach(card => {
+            let rafId;
+            let currentX = 0;
+            let currentY = 0;
+            let targetX = 0;
+            let targetY = 0;
+            const ease = 0.1;
+            const maxRot = 6;
+
+            function animate() {
+                currentX += (targetX - currentX) * ease;
+                currentY += (targetY - currentY) * ease;
+                const rotateX = currentY * maxRot;
+                const rotateY = currentX * -maxRot;
+
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                rafId = requestAnimationFrame(animate);
+            }
+
+            card.addEventListener('mouseenter', () => {
+                cancelAnimationFrame(rafId);
+                animate();
+            });
+
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                targetX = (x - centerX) / centerX;
+                targetY = (y - centerY) / centerY;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                cancelAnimationFrame(rafId);
+                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                targetX = 0;
+                targetY = 0;
+                currentX = 0;
+                currentY = 0;
+            });
+        });
+
+        // Dynamic launch link from URL params
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const node = params.get('node');
+            if (node) {
+                const launchBtn = document.querySelector('.card-launch');
+                if (launchBtn) {
+                    launchBtn.href = `training_modules/${node}_training.html`;
+                }
+            }
+        });
+    </script>
+
+    <script>
+        (function () {
+            const WORLDS = [
+                { short: 'Safety', icon: '🛡️', color: '#10b981', nodes: ['W1-Z1-N1', 'W1-Z1-N2', 'W1-Z2-N1', 'W1-Z2-N2', 'W1-Z3-N1', 'W1-Z3-N2', 'W1-Z3-N3', 'W1-Z4-N1', 'W1-Z5-N1', 'W1-Z5-N2', 'W1-Z2-N3'] },
+                { short: 'Regulations', icon: '📋', color: '#3b82f6', nodes: ['W2-Z1-N1', 'W2-Z1-N2', 'W2-Z2-N1', 'W2-Z2-N2', 'W2-Z2-N3', 'W2-Z3-N1', 'W2-Z4-N1', 'W2-Z4-N2', 'W2-Z5-N1', 'W2-Z5-N2'] },
+                { short: 'Electrical', icon: '⚡', color: '#f59e0b', nodes: ['W3-Z1-N1', 'W3-Z1-N2', 'W3-Z2-N1', 'W3-Z2-N2', 'W3-Z3-N1', 'W3-Z3-N2', 'W3-Z3-N3', 'W3-Z4-N1'] },
+                { short: 'Tools & Test', icon: '🔧', color: '#8b5cf6', nodes: ['W4-Z1-N1', 'W4-Z2-N1', 'W4-Z3-N1', 'W4-Z3-N2', 'W4-Z4-N1', 'W4-Z5-N1'] },
+                { short: 'Wiring', icon: '🔌', color: '#ec4899', nodes: ['W5-Z1-N1', 'W5-Z1-N2', 'W5-Z2-N1', 'W5-Z2-N2', 'W5-Z3-N1', 'W5-Z3-N2', 'W5-Z3-N3', 'W5-Z4-N1', 'W5-Z4-N2', 'W5-Z4-N3', 'W5-Z5-N1', 'W5-Z5-N2'] },
+                { short: 'Digital Databus', icon: '💻', color: '#06b6d4', nodes: ['W6-Z2-N1', 'W6-Z2-N2', 'W6-Z2-N3', 'W6-Z1-N1', 'W6-Z3-N1', 'W6-Z3-N2', 'W6-Z3-N3', 'W6-Z4-N1', 'W6-Z4-N2'] },
+                { short: 'CNS Systems', icon: '📡', color: '#14b8a6', nodes: ['W7-Z1-N1', 'W7-Z2-N1', 'W7-Z2-N2', 'W7-Z3-N1', 'W7-Z3-N2', 'W7-Z3-N3', 'W7-Z4-N1', 'W7-Z5-N1', 'W7-Z5-N2'] },
+                { short: 'Flight Instruments', icon: '✈️', color: '#f97316', nodes: ['W8-Z1-N1', 'W8-Z2-N1', 'W8-Z3-N1', 'W8-Z4-N1', 'W8-Z5-N1'] }
+            ];
+            // Reads completion from training modules' localStorage keys (completed_NODE_ID)
+            const PASS_THRESHOLD = 0.75;
+
+            function getCompleted() {
+                // Read from training module completion keys (completed_W1-Z1-N1, etc.)
+                var all = [];
+                WORLDS.forEach(function (w) {
+                    w.nodes.forEach(function (nodeId) {
+                        if (localStorage.getItem('completed_' + nodeId) === 'true') {
+                            all.push(nodeId);
+                        }
+                    });
+                });
+                return all;
+            }
+
+            function markCompleted(nodeId) {
+                const completed = getCompleted();
+                if (!completed.includes(nodeId)) {
+                    completed.push(nodeId);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+                }
+            }
+
+            // Expose globally so training pages can call it
+            window.JourneyTracker = { getCompleted, markCompleted, WORLDS, PASS_THRESHOLD };
+
+            function buildCircleSVG(pct, color, size) {
+                const r = (size - 8) / 2;
+                const circ = 2 * Math.PI * r;
+                const offset = circ - (pct / 100) * circ;
+                return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="transform:rotate(-90deg)">' +
+                    '<circle cx="' + (size / 2) + '" cy="' + (size / 2) + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>' +
+                    '<circle cx="' + (size / 2) + '" cy="' + (size / 2) + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="5" ' +
+                    'stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round" ' +
+                    'style="transition:stroke-dashoffset 0.8s ease"/>' +
+                    '</svg>';
+            }
+
+            function renderProgress() {
+                const completed = getCompleted();
+                const grid = document.getElementById('moduleGrid');
+                const overallBar = document.getElementById('overallBar');
+                const overallLabel = document.getElementById('overallLabel');
+                const overallBadge = document.getElementById('overallBadge');
+                if (!grid) return;
+
+                let totalNodes = 0;
+                let totalDone = 0;
+                let allWorldsPassed = true;
+
+                grid.innerHTML = WORLDS.map(function (w) {
+                    const done = w.nodes.filter(function (n) { return completed.includes(n); }).length;
+                    const total = w.nodes.length;
+                    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                    totalNodes += total;
+                    totalDone += done;
+
+                    const passed = pct >= (PASS_THRESHOLD * 100);
+                    if (!passed) allWorldsPassed = false;
+
+                    const statusColor = passed ? '#10b981' : (pct > 0 ? w.color : '#3f3f46');
+                    const statusText = passed ? '✓ Complete' : (pct > 0 ? pct + '%' : 'Not started');
+                    const statusStyle = passed ? 'color:#10b981;font-weight:700;' : 'color:#8891a8;';
+
+                    return '<div style="text-align:center;">' +
+                        '<div style="position:relative;display:inline-block;margin-bottom:8px;">' +
+                        buildCircleSVG(pct, statusColor, 72) +
+                        '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:' + statusColor + ';">' +
+                        (passed ? '✓' : pct + '%') + '</div>' +
+                        '</div>' +
+                        '<div style="font-size:11px;font-weight:600;color:#e0e0e0;margin-bottom:2px;">' + w.icon + ' ' + w.short + '</div>' +
+                        '<div style="font-size:10px;' + statusStyle + '">' + statusText + '</div>' +
+                        '<div style="font-size:9px;color:#52525b;margin-top:2px;">' + done + '/' + total + ' lessons</div>' +
+                        '</div>';
+                }).join('');
+
+                // Overall
+                const overallPct = totalNodes > 0 ? Math.round((totalDone / totalNodes) * 100) : 0;
+                overallBar.style.width = overallPct + '%';
+                overallLabel.textContent = totalDone + ' of ' + totalNodes + ' lessons completed (' + overallPct + '%)';
+
+                if (allWorldsPassed && totalDone > 0) {
+                    overallBar.style.background = 'linear-gradient(90deg, #10b981, #34d399)';
+                    overallBadge.textContent = '🏆 JOURNEY COMPLETE';
+                    overallBadge.style.cssText = 'margin-left:auto;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.3);';
+                } else if (overallPct > 0) {
+                    overallBadge.textContent = 'IN PROGRESS';
+                    overallBadge.style.cssText = 'margin-left:auto;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(212,168,83,0.15);color:#D4A853;border:1px solid rgba(212,168,83,0.3);';
+                } else {
+                    overallBadge.textContent = 'NOT STARTED';
+                    overallBadge.style.cssText = 'margin-left:auto;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:rgba(255,255,255,0.05);color:#6b7280;border:1px solid rgba(255,255,255,0.08);';
+                }
+            }
+
+            // Also mark nodes in the side nav as completed
+
+        });
+    }) ();
+    </script>
+
+    <script src="shared/js/ace-auth.js"></script>
+</body>
+
+</html>

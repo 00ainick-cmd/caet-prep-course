@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAET Exam Results | ACE Analytics</title>
+    <link rel="icon" type="image/png" href="shared/ace-sprites/ace-48-happy.png">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="shared/ace-theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .results-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-logo {
+            height: 40px;
+        }
+
+        .main {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 48px 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            width: 100%;
+        }
+
+        .results-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 24px;
+        }
+
+        .score-hero {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .score-grade {
+            font-size: 5rem;
+            font-family: var(--font-mono);
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .grade-A {
+            color: var(--success);
+            text-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+        }
+
+        .grade-B {
+            color: var(--info);
+            text-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
+        }
+
+        .grade-C {
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(212, 168, 83, 0.3);
+        }
+
+        .grade-D {
+            color: var(--warning);
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+        }
+
+        .grade-F {
+            color: var(--error);
+            text-shadow: 0 0 20px rgba(248, 113, 113, 0.3);
+        }
+
+        .score-details {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .btn-dashboard {
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-dashboard:hover {
+            background: var(--surface-active);
+            border-color: var(--gold);
+        }
+
+        /* Recommendations Table */
+        .rec-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 24px;
+            overflow-y: auto;
+            max-height: 500px;
+            padding-right: 8px;
+        }
+
+        .rec-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .rec-item:hover {
+            border-color: var(--gold);
+        }
+
+        .rec-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .rec-module {
+            font-size: 0.8rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-family: var(--font-mono);
+        }
+
+        .rec-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .rec-btn {
+            background: var(--gold);
+            color: var(--bg);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .rec-btn:hover {
+            background: var(--gold-hover);
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--success);
+            padding: 48px 0;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 900px) {
+            .main {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="results-header">
+        <img src="shared/logo.png" alt="CAET Prep Course" class="header-logo">
+        <a href="dashboard.html" class="btn-dashboard">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+            Return to Dashboard
+        </a>
+    </header>
+
+    <main class="main">
+
+        <!-- Left Column: Score & Spider Chart -->
+        <div class="results-card">
+            <div class="score-hero">
+                <div class="score-grade grade-C" id="gradeLetter">...</div>
+                <div class="score-details" id="scoreDetails">Score: 0% (0 / 60 Correct)</div>
+            </div>
+
+            <h3 style="text-align: center; margin-bottom: 0;">Knowledge Breakdown</h3>
+            <div class="chart-container">
+                <canvas id="spiderChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Right Column: Weak LOs & Action Plan -->
+        <div class="results-card">
+            <h2 style="margin-top: 0; display:flex; align-items:center; gap: 8px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2">
+                    <path
+                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                ACE's Targeted Study Plan
+            </h2>
+            <p style="color: var(--text-secondary); margin-bottom: 16px;">Based on the questions you answered
+                incorrectly, these are your weakest Learning Objectives. Click <strong
+                    style="color:var(--text-primary)">Review Module</strong> to jump directly into the interactive
+                Learner's Journey for that specific topic.</p>
+
+            <div class="rec-list" id="recList">
+                <!-- JS Injected Recommendations -->
+                <div style="text-align: center; color: var(--text-secondary); margin-top: 40px;">Generating study
+                    plan...</div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="shared/js/exam-results.js"></script>
+</body>
+
+</html>

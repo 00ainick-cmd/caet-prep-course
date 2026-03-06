@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAET Prep Course — Sign In</title>
+    <link rel="icon" type="image/png" href="shared/ace-sprites/ace-48-happy.png">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="shared/js/ace-auth.js"></script>
+    <script>
+        // If already enrolled, go straight to dashboard
+        (async function () {
+            try {
+                var raw = localStorage.getItem('ace_enrollment');
+                if (raw) {
+                    var s = JSON.parse(raw);
+                    if (s && s.code) { window.location.href = 'dashboard.html'; return; }
+                }
+            } catch (e) { }
+            const session = await AceAuth.getSession();
+            if (session) window.location.href = 'dashboard.html';
+        })();
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #080C1A;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 30% 40%, rgba(33, 133, 197, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(212, 168, 83, 0.06) 0%, transparent 50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 460px;
+        }
+
+        /* Logo area */
+        .brand {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .brand img {
+            height: 80px;
+            width: auto;
+            margin: 0 auto 1rem;
+            display: block;
+            filter: drop-shadow(0 4px 20px rgba(33, 133, 197, 0.3));
+        }
+
+        .brand h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #f0f0f5;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand .tagline {
+            color: #8891a8;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Login card */
+        .login-card {
+            background: rgba(20, 24, 38, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .login-card h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #f0f0f5;
+            margin-bottom: 0.4rem;
+        }
+
+        .login-card .sub {
+            color: #8891a8;
+            font-size: 0.85rem;
+            margin-bottom: 1.75rem;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.4rem;
+        }
+
+        input#code {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            color: #e0e0e0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            margin-bottom: 1.5rem;
+        }
+
+        input#code:focus {
+            border-color: #2185c5;
+            box-shadow: 0 0 0 3px rgba(33, 133, 197, 0.15);
+        }
+
+        input#code::placeholder {
+            color: #4b5270;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #2185c5, #1a6fa3);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0.9rem;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.02em;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(33, 133, 197, 0.35);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            margin-bottom: 1.25rem;
+            display: none;
+        }
+
+        .error.visible {
+            display: block;
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-num {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2185c5;
+        }
+
+        .stat-lbl {
+            font-size: 0.65rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-top: 2px;
+        }
+
+        .help {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 1.5rem;
+        }
+
+        .help a {
+            color: #2185c5;
+            text-decoration: none;
+        }
+
+        .help a:hover {
+            text-decoration: underline;
+        }
+
+        /* ACE mascot in corner */
+        .mascot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            image-rendering: pixelated;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+            z-index: 10;
+        }
+
+        .mascot:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 500px) {
+            .brand h1 {
+                font-size: 1.4rem;
+            }
+
+            .login-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .stats-bar {
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="brand">
+            <img src="shared/logo.png" alt="CAET Prep Course">
+            <h1>CAET Prep Course</h1>
+            <p class="tagline">Certification prep for the Certified Aircraft Electronics Technician exam.</p>
+        </div>
+
+        <div class="login-card">
+            <h2>Enter Access Token</h2>
+            <p class="sub">Enter your access code below to begin training. Tokens are provided by your administrator.
+            </p>
+
+            <div class="error" id="errorMsg"></div>
+
+            <label for="code">Access Code</label>
+            <input type="text" id="code" placeholder="ACE-XXXX-XXXX" maxlength="14" autocomplete="off">
+
+            <button class="btn" id="loginBtn" onclick="handleLogin()">Sign In</button>
+
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-num">8</div>
+                    <div class="stat-lbl">Modules</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num">233+</div>
+                    <div class="stat-lbl">Questions</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-num">5</div>
+                    <div class="stat-lbl">Practice Modes</div>
+                </div>
+            </div>
+
+            <p class="help">
+                Need an access code? Contact your AEA administrator.<br>
+                <a href="mailto:nickb@aea.net">Support</a>
+            </p>
+        </div>
+    </div>
+
+    <img src="shared/ace-sprites/ace-48-happy.png" alt="ACE" class="mascot">
+
+    <script src="shared/js/supabase-client.js"></script>
+    <script>
+        // Auto-format code input
+        document.getElementById('code').addEventListener('input', function (e) {
+            let val = e.target.value.replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 11);
+            if (val.length > 7) val = 'ACE-' + val.slice(3, 7) + '-' + val.slice(7);
+            else if (val.length > 3) val = 'ACE-' + val.slice(3);
+            e.target.value = val;
+        });
+
+        document.getElementById('code').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+
+        async function handleLogin() {
+            const code = document.getElementById('code').value.trim().toUpperCase();
+            const errorEl = document.getElementById('errorMsg');
+            const btn = document.getElementById('loginBtn');
+            errorEl.classList.remove('visible');
+
+            if (code.length < 13) {
+                errorEl.textContent = 'Enter your full access code (ACE-XXXX-XXXX).';
+                errorEl.classList.add('visible');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Checking\u2026';
+
+            try {
+                const db = AceSupabase.getClient();
+                if (!db) {
+                    errorEl.textContent = 'Connection error. Please refresh and try again.';
+                    errorEl.classList.add('visible');
+                    btn.disabled = false;
+                    btn.textContent = 'Sign In';
+                    return;
+                }
+
+                const { data, error } = await db
+                    .from('ace_enrollments')
+                    .select('id, plan, expires_at, is_active, activated_at, student_name, email')
+                    .eq('access_code', code)
+                    .single();
+
+                if (error || !data) {
+                    errorEl.textContent = 'Access code not found. Please check your code and try again.';
+                    errorEl.classList.add('visible');
+                    btn.disabled = false;
+                    btn.textContent = 'Sign In';
+                    return;
+                }
+                if (!data.is_active) {
+                    errorEl.textContent = 'This code has been deactivated. Contact your administrator.';
+                    errorEl.classList.add('visible');
+                    btn.disabled = false;
+                    btn.textContent = 'Sign In';
+                    return;
+                }
+
+                // Already activated? Log them straight in.
+                if (data.activated_at && data.student_name) {
+                    const session = {
+                        id: data.id,
+                        name: data.student_name,
+                        plan: data.plan,
+                        expires_at: data.expires_at,
+                        code: code
+                    };
+                    localStorage.setItem('ace_enrollment', JSON.stringify(session));
+                    localStorage.setItem('caet-onboarding-complete', 'true');
+                    window.location.href = 'dashboard.html';
+                    return;
+                }
+
+                // First time — go to enrollment profile setup
+                localStorage.setItem('_pending_code', code);
+                window.location.href = 'enrollment.html?code=' + encodeURIComponent(code);
+            } catch (err) {
+                console.error('Login error:', err);
+                errorEl.textContent = 'Something went wrong. Please try again.';
+                errorEl.classList.add('visible');
+                btn.disabled = false;
+                btn.textContent = 'Sign In';
+            }
+        }
+    </script>
+</body>
+
+</html>
